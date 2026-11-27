@@ -1,22 +1,31 @@
-import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { HomeHeader, ImpactCard } from '@/components/home/home-header';
 import {
   CategoriesSection,
   CollectionPointsCard,
   DepositsSection,
-} from '@/components/home/data-sections';
-import { NewsSection, TipCard } from '@/components/home/home-sections';
-import { HomeDataProvider, useHomeData } from '@/context/HomeDataContext';
-import { colors } from '@/constants/colors';
+} from "@/components/home/data-sections";
+import { HomeHeader, ImpactCard } from "@/components/home/home-header";
+import { NewsSection, TipCard } from "@/components/home/home-sections";
+import { colors } from "@/constants/colors";
+import { HomeDataProvider, useHomeData } from "@/context/HomeDataContext";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 function HomeContent() {
   const { refreshing, refresh } = useHomeData();
-  const [selectedFilter, setSelectedFilter] = useState<string>('Semua');
+  const router = useRouter();
+  const [selectedFilter, setSelectedFilter] = useState<string>("Semua");
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safeArea}>
+    <SafeAreaView edges={["top"]} style={styles.safeArea}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -40,6 +49,19 @@ function HomeContent() {
             onSelectFilter={setSelectedFilter}
           />
           <TipCard />
+          <Pressable
+            onPress={() => router.push("/notes")}
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              backgroundColor: colors.forest,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ color: colors.white, fontWeight: "800" }}>
+              Buka Catatan
+            </Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -67,16 +89,15 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
   },
   content: {
-    width: '100%',
+    width: "100%",
     maxWidth: 760,
-    alignSelf: 'center',
+    alignSelf: "center",
     gap: 14,
     paddingHorizontal: 16,
     paddingTop: 14,
   },
 });
 
-
 // tambahkan 1 tombol
 // tambahkan 2 data sesuai project masing"
-// tmbahkan penggunaan inline style pada komponen yg baru di buat 
+// tmbahkan penggunaan inline style pada komponen yg baru di buat

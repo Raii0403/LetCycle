@@ -61,6 +61,7 @@ function RootNavigator() {
             name="(app)/DataProduk"
             options={{ title: "Daftar Produk" }}
           />
+          <Stack.Screen name="(app)/notes" options={{ title: "Catatan" }} />
         </Stack>
       </View>
       {user && !inAuthGroup ? <BottomNav /> : null}

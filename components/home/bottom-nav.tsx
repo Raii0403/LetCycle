@@ -12,8 +12,24 @@ const tabs = [
     icon: "bag-handle-outline",
     activeIcon: "bag-handle",
   },
-  { name: "Account", href: "/account", icon: "person-outline", activeIcon: "person" },
-  { name:"Daftar_Produk", href:"/DataProduk", icon:"bag-handle-outline", activeIcon:"bag-handle"},
+  {
+    name: "Account",
+    href: "/account",
+    icon: "person-outline",
+    activeIcon: "person",
+  },
+  {
+    name: "Daftar_Produk",
+    href: "/DataProduk",
+    icon: "bag-handle-outline",
+    activeIcon: "bag-handle",
+  },
+  {
+    name: "Notes",
+    href: "/notes",
+    icon: "document-text-outline",
+    activeIcon: "document-text",
+  },
 ] as const;
 
 // Navigasi utama dipasang di _layout sehingga tetap terlihat di semua halaman.
