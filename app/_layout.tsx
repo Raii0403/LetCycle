@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/home/bottom-nav";
 import { colors } from "@/constants/colors";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ProfilePhotoProvider } from "@/context/ProfilePhotoContext";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -13,6 +14,7 @@ function RootNavigator() {
   const router = useRouter();
 
   const inAuthGroup = segments[0] === "(auth)";
+  const inCamera = segments[0] === "camera"; // layar kamera tampil penuh
 
   useEffect(() => {
     if (isLoading) return;
@@ -52,6 +54,11 @@ function RootNavigator() {
         >
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(app)/index" options={{ headerShown: false }} />
+          <Stack.Screen name="(app)/location" options={{ title: "Lokasi TPS" }} />
+          <Stack.Screen
+            name="camera"
+            options={{ headerShown: false, presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+          />
           <Stack.Screen
             name="(app)/marketplace"
             options={{ title: "Marketplace" }}
@@ -64,7 +71,7 @@ function RootNavigator() {
           <Stack.Screen name="(app)/nota" options={{ title: "Catatan" }} />
         </Stack>
       </View>
-      {user && !inAuthGroup ? <BottomNav /> : null}
+      {user && !inAuthGroup && !inCamera ? <BottomNav /> : null}
     </>
   );
 }
@@ -72,10 +79,12 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <View style={{ flex: 1, backgroundColor: colors.forest }}>
-        <StatusBar style="light" />
-        <RootNavigator />
-      </View>
+      <ProfilePhotoProvider>
+        <View style={{ flex: 1, backgroundColor: colors.forest }}>
+          <StatusBar style="light" />
+          <RootNavigator />
+        </View>
+      </ProfilePhotoProvider>
     </AuthProvider>
   );
 }

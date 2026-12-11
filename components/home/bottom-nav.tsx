@@ -7,6 +7,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const tabs = [
   { name: "Home", href: "/", icon: "home-outline", activeIcon: "home" },
   {
+    name: "Location",
+    href: "/location",
+    icon: "location-outline",
+    activeIcon: "location",
+  },
+  {
     name: "Marketplace",
     href: "/marketplace",
     icon: "bag-handle-outline",
@@ -61,7 +67,7 @@ export function BottomNav() {
                 size={22}
                 color={active ? "#E6F1D8" : "#D4E0D3"}
               />
-              <Text style={[styles.label, active && styles.activeLabel]}>
+              <Text numberOfLines={1} style={[styles.label, active && styles.activeLabel]}>
                 {tab.name}
               </Text>
             </Pressable>

@@ -1,14 +1,16 @@
 import { colors } from "@/constants/colors";
 import { useAuth } from "@/context/AuthContext";
 import { useHomeData } from "@/context/HomeDataContext";
+import { useProfilePhoto } from "@/context/ProfilePhotoContext";
 import { formatCompactRupiah, formatKg, formatNumber } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 // Profil dan ringkasan saldo pengguna.
 export function HeaderProfile() {
   const { user, signOut } = useAuth();
+  const { photoUri } = useProfilePhoto();
   const username =
     (user?.user_metadata?.username as string | undefined) ?? "Pengguna";
 
@@ -16,7 +18,11 @@ export function HeaderProfile() {
     <View style={styles.profileRow}>
       <View style={styles.avatarWrap}>
         <View style={styles.avatar}>
-          <Ionicons name="person" size={23} color={colors.forest} />
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={styles.avatarImage} />
+          ) : (
+            <Ionicons name="person" size={23} color={colors.forest} />
+          )}
         </View>
         <View style={styles.levelBadge}>
           <Text style={styles.levelText}>Lv.3</Text>
@@ -142,6 +148,11 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     position: "relative",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 23,
   },
   avatar: {
     width: 46,

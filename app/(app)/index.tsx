@@ -5,6 +5,7 @@ import {
 } from "@/components/home/data-sections";
 import { HomeHeader, ImpactCard } from "@/components/home/home-header";
 import { NewsSection, TipCard } from "@/components/home/home-sections";
+import { LocationCard } from "@/components/location/LocationCard";
 import { colors } from "@/constants/colors";
 import { HomeDataProvider, useHomeData } from "@/context/HomeDataContext";
 import { useRouter } from "expo-router";
@@ -41,6 +42,7 @@ function HomeContent() {
         <HomeHeader />
         <View style={styles.content}>
           <ImpactCard />
+          <LocationCard />
           <DepositsSection />
           <CollectionPointsCard />
           <CategoriesSection />
