@@ -10,7 +10,7 @@
 // 1.1 IMPORT SECTION
 import { useAuth } from "@/context/AuthContext";
 import { profilePhotoService } from "@/services/ProfilePhotoService";
-import * as Haptics from "expo-haptics";
+import * as Notifications from "expo-notifications";
 import {
   createContext,
   useContext,
@@ -59,7 +59,7 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
     if (!userId) throw new Error("Masuk dulu untuk mengganti foto profil.");
     const uri = await profilePhotoService.save(userId, sourceUri);
     setStored({ userId, uri });
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const { granted } = await Notifications.requestPermissionsAsync();
   }
 
   // 2.4 MAIN RENDER
