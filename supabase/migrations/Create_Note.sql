@@ -1,4 +1,4 @@
-create table public.notes (
+create table public.nota (
   id uuid primary key default gen_random_uuid(),
   content text
 );

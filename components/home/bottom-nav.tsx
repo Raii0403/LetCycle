@@ -25,8 +25,8 @@ const tabs = [
     activeIcon: "bag-handle",
   },
   {
-    name: "Notes",
-    href: "/notes",
+    name: "Nota",
+    href: "/nota",
     icon: "document-text-outline",
     activeIcon: "document-text",
   },

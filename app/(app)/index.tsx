@@ -50,7 +50,7 @@ function HomeContent() {
           />
           <TipCard />
           <Pressable
-            onPress={() => router.push("/notes")}
+            onPress={() => router.push("/nota")}
             style={{
               padding: 14,
               borderRadius: 12,
