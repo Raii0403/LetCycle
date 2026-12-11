@@ -10,7 +10,6 @@
 // 1.1 IMPORT SECTION
 import { useAuth } from "@/context/AuthContext";
 import { profilePhotoService } from "@/services/ProfilePhotoService";
-import * as Notifications from "expo-notifications";
 import {
   createContext,
   useContext,
@@ -18,6 +17,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+
 interface ProfilePhotoContextType {
   photoUri: string | null;
   savePhoto: (sourceUri: string) => Promise<void>;
@@ -59,7 +59,6 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
     if (!userId) throw new Error("Masuk dulu untuk mengganti foto profil.");
     const uri = await profilePhotoService.save(userId, sourceUri);
     setStored({ userId, uri });
-    const { granted } = await Notifications.requestPermissionsAsync();
   }
 
   // 2.4 MAIN RENDER
