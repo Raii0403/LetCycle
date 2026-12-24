@@ -6,6 +6,16 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
+import * as Notifications from "expo-notifications";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 // Route guard: harus di komponen anak agar bisa memakai useAuth().
 function RootNavigator() {
@@ -54,6 +64,8 @@ function RootNavigator() {
         >
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(app)/index" options={{ headerShown: false }} />
+          <Stack.Screen name="(app)/local" options={{ title: "Pengingat LetCycle" }} />
+          <Stack.Screen name="(app)/push" options={{ title: "Token Push" }} />
           <Stack.Screen name="(app)/location" options={{ title: "Lokasi TPS" }} />
           <Stack.Screen
             name="camera"
