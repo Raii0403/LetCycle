@@ -1,408 +1,160 @@
+// Demo notifikasi lokal: instan, 10 detik, harian 20.00, batal satu, batal semua.
 import { colors } from "@/constants/colors";
-import { AndroidImportance } from "expo-notifications";
-import * as Notifications from "expo-notifications";
-import { useEffect, useState } from "react";
 import {
-  Alert,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+  cancelAll,
+  cancelById,
+  DAILY_REMINDER_ID,
+  ensurePermission,
+  listScheduled,
+  scheduleDaily,
+  sendInSeconds,
+  sendNow,
+} from "@/lib/notificationService";
+import type { NotificationRequest } from "expo-notifications";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-const ANDROID_CHANNEL_ID = "letcycle-reminders";
+export default function LocalNotificationScreen() {
+  const [scheduled, setScheduled] = useState<NotificationRequest[]>([]);
+  const [status, setStatus] = useState("");
 
-type ScheduledReminder = {
-  id: string;
-  label: string;
-};
+  const refresh = useCallback(async () => {
+    try {
+      setScheduled(await listScheduled());
+    } catch {
+      setScheduled([]); // contoh: tidak didukung di web
+    }
+  }, []);
 
-export default function LocalNotificationsScreen() {
-  const [scheduledReminders, setScheduledReminders] = useState<
-    ScheduledReminder[]
-  >([]);
-  const [isWorking, setIsWorking] = useState(false);
-
+  // Muat daftar saat layar dibuka; setState di callback promise, bukan di badan effect.
   useEffect(() => {
-    let isMounted = true;
-
-    Notifications.getAllScheduledNotificationsAsync()
-      .then((requests) => {
-        if (isMounted) {
-          setScheduledReminders(
-            requests.map((request) => ({
-              id: request.identifier,
-              label: request.content.title ?? "Pengingat terjadwal",
-            })),
-          );
-        }
+    let active = true;
+    listScheduled()
+      .then((list) => {
+        if (active) setScheduled(list);
       })
-      .catch((error: unknown) => {
-        if (isMounted) {
-          Alert.alert(
-            "Jadwal tidak dapat dimuat",
-            error instanceof Error ? error.message : "Tidak dapat membaca jadwal notifikasi.",
-          );
-        }
-      });
-
+      .catch(() => {}); // contoh: tidak didukung di web
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, []);
 
-  async function prepareNotifications() {
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-        name: "Pengingat LetCycle",
-        importance: AndroidImportance.DEFAULT,
-        sound: "default",
-      });
-    }
-
-    const { status: currentStatus } =
-      await Notifications.getPermissionsAsync();
-    const { status } =
-      currentStatus === "granted"
-        ? { status: currentStatus }
-        : await Notifications.requestPermissionsAsync();
-
-    if (status !== "granted") {
-      Alert.alert(
-        "Izin notifikasi diperlukan",
-        "Aktifkan izin notifikasi LetCycle di pengaturan perangkat untuk menerima pengingat.",
-      );
-      return false;
-    }
-
-    return true;
-  }
-
-  async function sendImmediateNotification() {
-    setIsWorking(true);
+  // Bungkus aksi: cek izin, jalankan, tampilkan status, muat ulang daftar.
+  async function run(action: () => Promise<unknown>, done: string) {
     try {
-      if (!(await prepareNotifications())) return;
-
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "LetCycle: Saatnya memilah ♻️",
-          body: "Pisahkan sampah organik, anorganik, dan yang bisa didaur ulang.",
-          data: { screen: "/" },
-          sound: "default",
-          ...(Platform.OS === "android"
-            ? { channelId: ANDROID_CHANNEL_ID }
-            : {}),
-        },
-        trigger: null,
-      });
+      if (!(await ensurePermission())) {
+        setStatus("Izin notifikasi ditolak. Aktifkan di pengaturan HP.");
+        return;
+      }
+      await action();
+      setStatus(done);
     } catch (error) {
-      Alert.alert(
-        "Notifikasi gagal",
-        error instanceof Error ? error.message : "Tidak dapat mengirim notifikasi.",
-      );
+      setStatus(error instanceof Error ? error.message : "Gagal memproses notifikasi.");
     } finally {
-      setIsWorking(false);
-    }
-  }
-
-  async function scheduleReminder() {
-    setIsWorking(true);
-    try {
-      if (!(await prepareNotifications())) return;
-
-      const notificationId = await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "Pengingat LetCycle",
-          body: "Jangan lupa setorkan barang daur ulang yang sudah terkumpul.",
-          data: { screen: "/" },
-          sound: "default",
-          ...(Platform.OS === "android"
-            ? { channelId: ANDROID_CHANNEL_ID }
-            : {}),
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-          seconds: 10,
-        },
-      });
-
-      setScheduledReminders((reminders) => [
-        ...reminders,
-        { id: notificationId, label: "Pengingat 10 detik" },
-      ]);
-      Alert.alert("Pengingat dijadwalkan", "Notifikasi akan muncul dalam 10 detik.");
-    } catch (error) {
-      Alert.alert(
-        "Pengingat gagal dijadwalkan",
-        error instanceof Error ? error.message : "Tidak dapat menjadwalkan notifikasi.",
-      );
-    } finally {
-      setIsWorking(false);
-    }
-  }
-
-  async function scheduleDailyReminder() {
-    setIsWorking(true);
-    try {
-      if (!(await prepareNotifications())) return;
-
-      const notificationId = await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "Pengingat Daur Ulang Harian ♻️",
-          body: "Sudah waktunya memilah atau menyetorkan barang daur ulangmu.",
-          data: { screen: "/" },
-          sound: "default",
-          ...(Platform.OS === "android"
-            ? { channelId: ANDROID_CHANNEL_ID }
-            : {}),
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          hour: 20,
-          minute: 0,
-          ...(Platform.OS === "android"
-            ? { channelId: ANDROID_CHANNEL_ID }
-            : {}),
-        },
-      });
-
-      setScheduledReminders((reminders) => [
-        ...reminders,
-        { id: notificationId, label: "Pengingat harian pukul 20.00" },
-      ]);
-      Alert.alert(
-        "Pengingat harian dijadwalkan",
-        "LetCycle akan mengingatkanmu setiap hari pukul 20.00.",
-      );
-    } catch (error) {
-      Alert.alert(
-        "Pengingat harian gagal dijadwalkan",
-        error instanceof Error ? error.message : "Tidak dapat menjadwalkan notifikasi.",
-      );
-    } finally {
-      setIsWorking(false);
-    }
-  }
-
-  async function cancelReminder(notificationId: string) {
-    setIsWorking(true);
-    try {
-      await Notifications.cancelScheduledNotificationAsync(
-        notificationId,
-      );
-      setScheduledReminders((reminders) =>
-        reminders.filter((reminder) => reminder.id !== notificationId),
-      );
-      Alert.alert("Pengingat dibatalkan", "Notifikasi terjadwal tidak akan muncul.");
-    } catch (error) {
-      Alert.alert(
-        "Pembatalan gagal",
-        error instanceof Error ? error.message : "Tidak dapat membatalkan pengingat.",
-      );
-    } finally {
-      setIsWorking(false);
-    }
-  }
-
-  async function clearAllNotifications() {
-    setIsWorking(true);
-    try {
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      setScheduledReminders([]);
-      await Notifications.dismissAllNotificationsAsync();
-      Alert.alert(
-        "Notifikasi dibersihkan",
-        "Semua jadwal dibatalkan dan notifikasi di baki dihapus.",
-      );
-    } catch (error) {
-      Alert.alert(
-        "Pembersihan gagal",
-        error instanceof Error ? error.message : "Tidak dapat membersihkan notifikasi.",
-      );
-    } finally {
-      setIsWorking(false);
+      await refresh();
     }
   }
 
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.introCard}>
-          <Text style={styles.eyebrow}>NOTIFIKASI LOKAL</Text>
-          <Text style={styles.title}>Tetap ingat aksi kecil untuk bumi</Text>
-          <Text style={styles.description}>
-            Coba pemberitahuan langsung atau jadwalkan pengingat pemilahan dan
-            daur ulang. Pengingat lokal berjalan di perangkat tanpa server.
-          </Text>
-        </View>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>Notifikasi Lokal</Text>
+      <Text style={styles.subtitle}>Ketuk notifikasi untuk membuka layar tujuannya.</Text>
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={isWorking}
-          onPress={() => void sendImmediateNotification()}
-          style={[styles.button, isWorking && styles.disabledButton]}
-        >
-          <Text style={styles.buttonText}>Kirim Notifikasi Sekarang</Text>
-        </Pressable>
+      <ActionButton
+        label="Kirim sekarang (ajakan memilah)"
+        onPress={() => void run(() => sendNow(), "Notifikasi instan dikirim.")}
+      />
+      <ActionButton
+        label="Kirim 10 detik lagi (ajakan setor)"
+        onPress={() => void run(() => sendInSeconds(10), "Notifikasi dijadwalkan 10 detik lagi.")}
+      />
+      <ActionButton
+        label="Pengingat harian 20.00"
+        onPress={() => void run(() => scheduleDaily(20, 0), "Pengingat harian 20.00 aktif.")}
+      />
+      <ActionButton
+        label="Batalkan semua"
+        variant="outline"
+        onPress={() => void run(cancelAll, "Semua jadwal dibatalkan.")}
+      />
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={isWorking}
-          onPress={() => void scheduleReminder()}
-          style={[styles.button, styles.secondaryButton, isWorking && styles.disabledButton]}
-        >
-          <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-            Jadwalkan Pengingat 10 Detik
-          </Text>
-        </Pressable>
+      {status ? <Text style={styles.status}>{status}</Text> : null}
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={isWorking}
-          onPress={() => void scheduleDailyReminder()}
-          style={[styles.button, styles.secondaryButton, isWorking && styles.disabledButton]}
-        >
-          <Text style={[styles.buttonText, styles.secondaryButtonText]}>
-            Jadwalkan Pengingat Harian 20.00
-          </Text>
-        </Pressable>
-
-        <View style={styles.statusCard}>
-          <Text style={styles.statusTitle}>Status pengingat</Text>
-          {scheduledReminders.length > 0 ? (
-            scheduledReminders.map((reminder) => (
-              <View key={reminder.id} style={styles.reminderRow}>
-                <Text style={styles.statusText}>{reminder.label}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Batalkan ${reminder.label}`}
-                  disabled={isWorking}
-                  onPress={() => void cancelReminder(reminder.id)}
-                  style={[styles.cancelButton, isWorking && styles.disabledButton]}
-                >
-                  <Text style={styles.cancelButtonText}>Batalkan</Text>
-                </Pressable>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.statusText}>Belum ada pengingat tertunda.</Text>
-          )}
-          {scheduledReminders.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={isWorking}
-              onPress={() => void clearAllNotifications()}
-              style={[styles.cancelButton, isWorking && styles.disabledButton]}
-            >
-              <Text style={styles.cancelButtonText}>
-                Batalkan Semua Jadwal & Bersihkan Baki
+      <Text style={styles.sectionTitle}>Terjadwal ({scheduled.length})</Text>
+      {scheduled.length === 0 ? (
+        <Text style={styles.empty}>Belum ada notifikasi terjadwal.</Text>
+      ) : (
+        scheduled.map((n) => (
+          <View key={n.identifier} style={styles.item}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.itemTitle}>{n.content.title}</Text>
+              <Text style={styles.itemId} numberOfLines={1}>
+                ID: {n.identifier}
+                {n.identifier === DAILY_REMINDER_ID ? " (harian)" : ""}
               </Text>
-            </Pressable>
-          ) : null}
-          {scheduledReminders.length === 0 ? (
+            </View>
             <Pressable
               accessibilityRole="button"
-              disabled={isWorking}
-              onPress={() => void clearAllNotifications()}
-              style={[styles.cancelButton, isWorking && styles.disabledButton]}
+              style={styles.cancel}
+              onPress={() => void run(() => cancelById(n.identifier), "Satu jadwal dibatalkan.")}
             >
-              <Text style={styles.cancelButtonText}>Bersihkan Baki Notifikasi</Text>
+              <Text style={styles.cancelText}>Batal</Text>
             </Pressable>
-          ) : null}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          </View>
+        ))
+      )}
+    </ScrollView>
+  );
+}
+
+function ActionButton({
+  label,
+  onPress,
+  variant = "solid",
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: "solid" | "outline";
+}) {
+  const outline = variant === "outline";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, outline && styles.buttonOutline, pressed && { opacity: 0.8 }]}
+    >
+      <Text style={[styles.buttonText, outline && { color: colors.forest }]}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paleMint,
-  },
-  content: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    padding: 20,
-    gap: 14,
-  },
-  introCard: {
-    padding: 20,
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    gap: 8,
-  },
-  eyebrow: {
-    color: colors.green,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: {
-    color: colors.ink,
-    fontSize: 23,
-    fontWeight: "800",
-  },
-  description: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 21,
-  },
+  screen: { flex: 1, backgroundColor: colors.paleMint },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 20, gap: 10 },
+  title: { color: colors.ink, fontSize: 22, fontWeight: "800" },
+  subtitle: { color: colors.muted, marginBottom: 8 },
   button: {
-    alignItems: "center",
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    justifyContent: "center",
     backgroundColor: colors.forest,
-    padding: 15,
   },
-  buttonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: colors.forest,
+  buttonOutline: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.forest },
+  buttonText: { color: colors.white, fontWeight: "700" },
+  status: { color: colors.green, fontWeight: "600", marginTop: 4 },
+  sectionTitle: { color: colors.ink, fontSize: 16, fontWeight: "800", marginTop: 16 },
+  empty: { color: colors.muted },
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: 14,
     backgroundColor: colors.white,
   },
-  secondaryButtonText: {
-    color: colors.forest,
-  },
-  disabledButton: {
-    opacity: 0.55,
-  },
-  statusCard: {
-    padding: 18,
-    borderRadius: 16,
-    backgroundColor: colors.mint,
-    gap: 8,
-  },
-  statusTitle: {
-    color: colors.ink,
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  statusText: {
-    color: colors.muted,
-    fontSize: 14,
-  },
-  reminderRow: {
-    gap: 6,
-  },
-  cancelButton: {
-    alignSelf: "flex-start",
-    marginTop: 6,
-    borderRadius: 10,
-    backgroundColor: "#A63D40",
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-  },
-  cancelButtonText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: "700",
-  },
+  itemTitle: { color: colors.ink, fontWeight: "700" },
+  itemId: { color: colors.muted, fontSize: 11, marginTop: 2 },
+  cancel: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.mint },
+  cancelText: { color: colors.forest, fontWeight: "700" },
 });

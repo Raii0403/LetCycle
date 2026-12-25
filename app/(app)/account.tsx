@@ -20,7 +20,7 @@ import { fetchJson } from "@/services/api";
 import type { User } from "@/types/user";
 import { useRouter } from "expo-router";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 // Memuat profil pengguna dari API dan memperbarui status layar.
 function loadUser(
@@ -112,6 +112,16 @@ export default function AccountScreen() {
           <Text style={styles.subtitle}>Eco Warrior • Nasabah Aktif</Text>
         </>
       ) : null}
+
+      {/* Modul 6: pintu masuk demo notifikasi */}
+      <View style={styles.links}>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => router.push("/local")}>
+          <Text style={styles.linkText}>Notifikasi Lokal</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => router.push("/push")}>
+          <Text style={styles.linkText}>Push Notification</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -131,4 +141,14 @@ const styles = StyleSheet.create({
   },
   name: { color: colors.ink, fontSize: 22, fontWeight: "800" },
   subtitle: { color: colors.muted, marginTop: 4, marginBottom: 24 },
+  links: { flexDirection: "row", gap: 10 },
+  link: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.forest,
+  },
+  linkText: { color: colors.white, fontWeight: "700" },
 });

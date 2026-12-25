@@ -1,190 +1,66 @@
+// Demo push: ambil Expo Push Token untuk dikirimi notifikasi dari luar aplikasi.
 import { colors } from "@/constants/colors";
-import { registerForPushNotificationsAsync } from "@/lib/notificationService";
-import * as Clipboard from "expo-clipboard";
+import { getPushToken } from "@/lib/notificationService";
 import { useState } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 
-export default function PushNotificationsScreen() {
-  const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+export default function PushNotificationScreen() {
+  const [token, setToken] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function registerToken() {
-    setIsLoading(true);
-    setErrorMessage(null);
-
+  async function loadToken() {
+    setLoading(true);
+    setStatus("");
     try {
-      const token = await registerForPushNotificationsAsync();
-      setExpoPushToken(token);
+      setToken(await getPushToken());
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Pendaftaran token push gagal.",
-      );
+      setStatus(error instanceof Error ? error.message : "Gagal mengambil token.");
     } finally {
-      setIsLoading(false);
-    }
-  }
-
-  async function copyToken() {
-    if (!expoPushToken) return;
-
-    try {
-      await Clipboard.setStringAsync(expoPushToken);
-      Alert.alert("Token disalin", "Token push LetCycle siap ditempel.");
-    } catch (error) {
-      Alert.alert(
-        "Token tidak dapat disalin",
-        error instanceof Error ? error.message : "Gagal menyalin token push.",
-      );
+      setLoading(false);
     }
   }
 
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.eyebrow}>PUSH NOTIFICATION</Text>
-          <Text style={styles.title}>Daftarkan perangkat LetCycle</Text>
-          <Text style={styles.description}>
-            Berikan izin notifikasi agar LetCycle dapat memperoleh alamat push
-            Expo untuk perangkat ini. Pendaftaran token memerlukan perangkat
-            fisik dan Project ID EAS.
-          </Text>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>Push Notification</Text>
+      <Text style={styles.subtitle}>
+        Kirim ke token ini lewat expo.dev/notifications. Isi data JSON, misalnya{" "}
+        {'{"screen": "/marketplace"}'}, agar notifikasi membuka layar itu.
+      </Text>
 
-          <Pressable
-            accessibilityRole="button"
-            disabled={isLoading}
-            onPress={() => void registerToken()}
-            style={[styles.button, isLoading && styles.disabledButton]}
-          >
-            <Text style={styles.buttonText}>
-              {isLoading ? "Mendaftarkan perangkat..." : "Daftarkan Token Push"}
-            </Text>
-          </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        disabled={loading}
+        onPress={() => void loadToken()}
+        style={({ pressed }) => [styles.button, (pressed || loading) && { opacity: 0.8 }]}
+      >
+        <Text style={styles.buttonText}>{loading ? "Mengambil token..." : "Ambil Expo Push Token"}</Text>
+      </Pressable>
 
-          {errorMessage ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {errorMessage}
-            </Text>
-          ) : null}
-
-          {expoPushToken ? (
-            <View style={styles.tokenCard}>
-              <Text style={styles.tokenLabel}>ExponentPushToken perangkat</Text>
-              <Text selectable style={styles.tokenValue}>
-                {expoPushToken}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void copyToken()}
-                style={styles.copyButton}
-              >
-                <Text style={styles.copyButtonText}>Salin Token</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <Text style={styles.status}>
-              Token belum didaftarkan. Tekan tombol di atas untuk memulai.
-            </Text>
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      {status ? <Text style={styles.error}>{status}</Text> : null}
+      {token ? (
+        <Text selectable style={styles.token}>
+          {token}
+        </Text>
+      ) : null}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.paleMint,
-  },
-  content: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    padding: 20,
-  },
-  card: {
-    padding: 20,
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    gap: 12,
-  },
-  eyebrow: {
-    color: colors.green,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  title: {
-    color: colors.ink,
-    fontSize: 23,
-    fontWeight: "800",
-  },
-  description: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 21,
-  },
+  screen: { flex: 1, backgroundColor: colors.paleMint },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 20, gap: 10 },
+  title: { color: colors.ink, fontSize: 22, fontWeight: "800" },
+  subtitle: { color: colors.muted, marginBottom: 8 },
   button: {
-    alignItems: "center",
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    justifyContent: "center",
     backgroundColor: colors.forest,
-    padding: 15,
   },
-  buttonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  disabledButton: {
-    opacity: 0.55,
-  },
-  error: {
-    color: "#A63D40",
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  status: {
-    color: colors.muted,
-    fontSize: 14,
-  },
-  tokenCard: {
-    borderRadius: 12,
-    backgroundColor: colors.mint,
-    padding: 14,
-    gap: 10,
-  },
-  tokenLabel: {
-    color: colors.ink,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  tokenValue: {
-    color: colors.ink,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  copyButton: {
-    alignSelf: "flex-start",
-    borderRadius: 10,
-    backgroundColor: colors.green,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-  },
-  copyButtonText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: "700",
-  },
+  buttonText: { color: colors.white, fontWeight: "700" },
+  error: { color: "#C0392B", fontWeight: "600" },
+  token: { color: colors.ink, padding: 12, borderRadius: 14, backgroundColor: colors.white, fontSize: 12 },
 });

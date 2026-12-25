@@ -1,3 +1,5 @@
+//202410370110231 muhammad iqbal habibi
+
 /*
  * TABLE OF CONTENTS
  * 1.1 IMPORT SECTION
@@ -10,14 +12,23 @@
 // 1.1 IMPORT SECTION
 import { useAuth } from "@/context/AuthContext";
 import { profilePhotoService } from "@/services/ProfilePhotoService";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import * as Notifications from "expo-notifications";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface ProfilePhotoContextType {
   photoUri: string | null;
   savePhoto: (sourceUri: string) => Promise<void>;
 }
 
-const ProfilePhotoContext = createContext<ProfilePhotoContextType | undefined>(undefined);
+const ProfilePhotoContext = createContext<ProfilePhotoContextType | undefined>(
+  undefined,
+);
 
 // 1.2 EXPORT FUNCTION
 // Satu sumber data foto profil, dipakai halaman Account dan header Home.
@@ -25,7 +36,10 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
   // 2.1 STATE
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const [stored, setStored] = useState<{ userId: string; uri: string | null } | null>(null);
+  const [stored, setStored] = useState<{
+    userId: string;
+    uri: string | null;
+  } | null>(null);
   // Foto milik akun lain tidak boleh tampil setelah ganti akun.
   const photoUri = stored && stored.userId === userId ? stored.uri : null;
 
@@ -48,8 +62,23 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
     if (!userId) throw new Error("Masuk dulu untuk mengganti foto profil.");
     const uri = await profilePhotoService.save(userId, sourceUri);
     setStored({ userId, uri });
+    // Notifikasi hanya pelengkap: gagal atau tanpa izin tidak membatalkan simpan foto.
+    try {
+      const permission = await Notifications.getPermissionsAsync();
+      if (permission.status === "granted") {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Foto profil berhasil diperbarui",
+            body: "Foto profil Anda telah berhasil diperbarui.",
+            data: { screen: "/account" },
+          },
+          trigger: null,
+        });
+      }
+    } catch (error) {
+      console.warn("Notifikasi foto profil gagal:", error);
+    }
   }
-
   // 2.4 MAIN RENDER
   return (
     <ProfilePhotoContext.Provider value={{ photoUri, savePhoto }}>
@@ -60,6 +89,9 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
 
 export function useProfilePhoto(): ProfilePhotoContextType {
   const ctx = useContext(ProfilePhotoContext);
-  if (!ctx) throw new Error("useProfilePhoto harus dipakai di dalam <ProfilePhotoProvider>");
+  if (!ctx)
+    throw new Error(
+      "useProfilePhoto harus dipakai di dalam <ProfilePhotoProvider>",
+    );
   return ctx;
 }
