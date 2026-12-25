@@ -64,6 +64,32 @@ function HomeContent() {
               Buka Catatan
             </Text>
           </Pressable>
+          <Pressable
+            onPress={() => router.push("/local")}
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              backgroundColor: colors.green,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ color: colors.white, fontWeight: "800" }}>
+              Pengingat Daur Ulang
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/push")}
+            style={{
+              padding: 14,
+              borderRadius: 12,
+              backgroundColor: colors.deepForest,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ color: colors.white, fontWeight: "800" }}>
+              Daftar Token Push
+            </Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
