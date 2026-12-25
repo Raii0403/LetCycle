@@ -1,3 +1,5 @@
+//202410370110231 muhammad iqbal habibi
+
 /*
  * TABLE OF CONTENTS
  * 1.1 IMPORT SECTION
@@ -10,6 +12,7 @@
 // 1.1 IMPORT SECTION
 import { useAuth } from "@/context/AuthContext";
 import { profilePhotoService } from "@/services/ProfilePhotoService";
+import * as Notifications from "expo-notifications";
 import {
   createContext,
   useContext,
@@ -59,8 +62,23 @@ export function ProfilePhotoProvider({ children }: { children: ReactNode }) {
     if (!userId) throw new Error("Masuk dulu untuk mengganti foto profil.");
     const uri = await profilePhotoService.save(userId, sourceUri);
     setStored({ userId, uri });
+    // Notifikasi hanya pelengkap: gagal atau tanpa izin tidak membatalkan simpan foto.
+    try {
+      const permission = await Notifications.getPermissionsAsync();
+      if (permission.status === "granted") {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Foto profil berhasil diperbarui",
+            body: "Foto profil Anda telah berhasil diperbarui.",
+            data: { screen: "/account" },
+          },
+          trigger: null,
+        });
+      }
+    } catch (error) {
+      console.warn("Notifikasi foto profil gagal:", error);
+    }
   }
-
   // 2.4 MAIN RENDER
   return (
     <ProfilePhotoContext.Provider value={{ photoUri, savePhoto }}>

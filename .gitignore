@@ -48,3 +48,10 @@ app-example
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Kunci service account Firebase/FCM V1: RAHASIA, jangan masuk repo atau aplikasi.
+# (google-services.json TIDAK di-ignore karena wajib ikut terunggah saat EAS Build.)
+*firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json

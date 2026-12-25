@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "3096150476",
+    "project_id": "codelabe-modul6",
+    "storage_bucket": "codelabe-modul6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3096150476:android:da876a00d11cc8a2d61d69",
+        "android_client_info": {
+          "package_name": "com.Praktikum_Mobile.letcycle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD60baxYDTHjt373ATWijkidrn-Qa-GOp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3096150476:android:4d52005a30685557d61d69",
+        "android_client_info": {
+          "package_name": "seblak.gogo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD60baxYDTHjt373ATWijkidrn-Qa-GOp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,6 +1,8 @@
 import type { CollectionPointRow } from "@/types/home";
 import { StyleSheet } from "react-native";
 import MapView, { Marker } from "react-native-maps";
+import { MapUnavailable } from "@/components/MapUnavailable";
+import { canShowNativeMap } from "@/utils/mapsAvailable";
 
 // Peta Android/iOS yang menandai semua TPS.
 export function TpsMap({
@@ -10,6 +12,7 @@ export function TpsMap({
   points: CollectionPointRow[];
   height?: number;
 }) {
+  if (!canShowNativeMap) return <MapUnavailable height={Math.min(height, 120)} />;
   return (
     <MapView
       style={[styles.map, { height }]}

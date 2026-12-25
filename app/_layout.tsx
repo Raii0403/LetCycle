@@ -2,6 +2,8 @@ import { BottomNav } from "@/components/home/bottom-nav";
 import { colors } from "@/constants/colors";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ProfilePhotoProvider } from "@/context/ProfilePhotoContext";
+import { useNotificationObserver } from "@/hooks/useNotificationObserver";
+import "@/lib/notificationService"; // pasang handler notifikasi sekali di awal
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -24,6 +26,9 @@ function RootNavigator() {
       router.replace("/");
     }
   }, [user, isLoading, inAuthGroup, router]);
+
+  // Ketuk notifikasi -> buka layar sesuai data.screen.
+  useNotificationObserver({ isLoggedIn: !!user, isLoading, inAuthGroup });
 
   // Jangan render Stack sebelum status sesi diketahui (cegah flicker).
   if (isLoading) {
@@ -54,10 +59,17 @@ function RootNavigator() {
         >
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(app)/index" options={{ headerShown: false }} />
-          <Stack.Screen name="(app)/location" options={{ title: "Lokasi TPS" }} />
+          <Stack.Screen
+            name="(app)/location"
+            options={{ title: "Lokasi TPS" }}
+          />
           <Stack.Screen
             name="camera"
-            options={{ headerShown: false, presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            options={{
+              headerShown: false,
+              presentation: "fullScreenModal",
+              animation: "slide_from_bottom",
+            }}
           />
           <Stack.Screen
             name="(app)/marketplace"
@@ -69,6 +81,15 @@ function RootNavigator() {
             options={{ title: "Daftar Produk" }}
           />
           <Stack.Screen name="(app)/nota" options={{ title: "Catatan" }} />
+          <Stack.Screen
+            name="(app)/local"
+            options={{ title: "Notifikasi Lokal" }}
+          />
+          <Stack.Screen
+            name="(app)/push"
+            options={{ title: "Push Notification" }}
+          />
+          <Stack.Screen name="(app)/Demo" options={{ title: "ProfileDemo" }} />
         </Stack>
       </View>
       {user && !inAuthGroup && !inCamera ? <BottomNav /> : null}

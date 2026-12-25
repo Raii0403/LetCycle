@@ -67,7 +67,10 @@ export function BottomNav() {
                 size={22}
                 color={active ? "#E6F1D8" : "#D4E0D3"}
               />
-              <Text numberOfLines={1} style={[styles.label, active && styles.activeLabel]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.label, active && styles.activeLabel]}
+              >
                 {tab.name}
               </Text>
             </Pressable>

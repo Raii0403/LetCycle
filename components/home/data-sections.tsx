@@ -4,6 +4,7 @@ import { Loading } from "@/components/Loading";
 import { TpsMap } from "@/components/TpsMap";
 import { colors } from "@/constants/colors";
 import { useHomeData } from "@/context/HomeDataContext";
+import { notifyDepositSaved } from "@/lib/notificationService";
 import { collectionPointService } from "@/services/collectionPointService";
 import { depositService, POINTS_PER_KG } from "@/services/depositService";
 import { wasteCategoryService } from "@/services/wasteCategoryService";
@@ -379,8 +380,13 @@ export function DepositsSection() {
       amount: Math.round(weight * cat.price_per_kg),
       points: Math.round(weight * POINTS_PER_KG),
     };
-    if (form?.row) await depositService.update(form.row.id, payload);
-    else await depositService.create(payload);
+    if (form?.row) {
+      await depositService.update(form.row.id, payload); // edit: tanpa notifikasi
+    } else {
+      await depositService.create(payload);
+      // Setoran baru: notifikasi tidak ditunggu dan tidak bisa menggagalkan simpan.
+      void notifyDepositSaved(formatKg(weight), payload.points);
+    }
     await reload();
   }
 

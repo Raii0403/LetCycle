@@ -14,6 +14,8 @@ import { colors } from "@/constants/colors";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
+import { MapUnavailable } from "@/components/MapUnavailable";
+import { canShowNativeMap } from "@/utils/mapsAvailable";
 
 // Area awal peta (Kota Malang) sebelum posisi user diketahui.
 const INITIAL_REGION = { latitude: -7.96, longitude: 112.628, latitudeDelta: 0.1, longitudeDelta: 0.1 };
@@ -22,7 +24,13 @@ const USER_PIN = "#174A4A";
 
 // 1.2 EXPORT FUNCTION
 // Peta Android/iOS. Versi web ada di NearbyTpsMap.tsx.
-export function NearbyTpsMap({ ref, points, userCoordinate, nearestId, onSelect }: NearbyMapProps) {
+export function NearbyTpsMap(props: NearbyMapProps) {
+  // APK tanpa API key Google Maps: tampilkan pengganti agar tidak crash.
+  if (!canShowNativeMap) return <MapUnavailable />;
+  return <NativeNearbyMap {...props} />;
+}
+
+function NativeNearbyMap({ ref, points, userCoordinate, nearestId, onSelect }: NearbyMapProps) {
   // 2.1 STATE
   const mapRef = useRef<MapView>(null);
   const [isMapReady, setIsMapReady] = useState(false);
