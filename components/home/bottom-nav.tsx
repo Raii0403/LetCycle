@@ -36,6 +36,12 @@ const tabs = [
     icon: "document-text-outline",
     activeIcon: "document-text",
   },
+  {
+    name: "Halamannya",
+    href: "/demomd6",
+    icon: "document-text-outline",
+    activeIcon: "document-text",
+  },
 ] as const;
 
 // Navigasi utama dipasang di _layout sehingga tetap terlihat di semua halaman.
