@@ -90,6 +90,10 @@ function RootNavigator() {
             options={{ title: "Push Notification" }}
           />
           <Stack.Screen name="(app)/Demo" options={{ title: "ProfileDemo" }} />
+          <Stack.Screen
+            name="(app)/demomd6"
+            options={{ title: "Halamannya" }}
+          />
         </Stack>
       </View>
       {user && !inAuthGroup && !inCamera ? <BottomNav /> : null}
