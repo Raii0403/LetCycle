@@ -49,7 +49,7 @@ export function ProfileAvatar({
 
 // 1.3 STYLESHEET SECTION
 const styles = StyleSheet.create({
-  button: { alignSelf: "flex-start", marginBottom: 16 },
+  button: { alignSelf: "center", marginBottom: 8 },
   circle: {
     width: SIZE,
     height: SIZE,

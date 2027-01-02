@@ -39,8 +39,10 @@ export function TpsListItem({
         {isNearest ? <Text style={styles.badge}>TERDEKAT</Text> : null}
         <Text style={styles.name}>{point.name}</Text>
         <Text style={styles.text}>{point.address}</Text>
-        <Text style={styles.text}>Menerima: {point.wasteTypes.join(", ")}</Text>
-        <Text style={styles.hours}>{point.hours}</Text>
+        {point.wasteTypes.length > 0 ? (
+          <Text style={styles.text}>Menerima: {point.wasteTypes.join(", ")}</Text>
+        ) : null}
+        {point.hours ? <Text style={styles.hours}>{point.hours}</Text> : null}
       </View>
       {point.distanceKm !== null ? (
         <Text style={styles.distance}>{formatDistance(point.distanceKm)}</Text>

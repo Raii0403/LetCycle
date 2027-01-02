@@ -1,4 +1,5 @@
 // Demo push: ambil Expo Push Token untuk dikirimi notifikasi dari luar aplikasi.
+import { ErrorMessage } from "@/components/ErrorMessage";
 import { colors } from "@/constants/colors";
 import { getPushToken } from "@/lib/notificationService";
 import { useState } from "react";
@@ -38,11 +39,13 @@ export default function PushNotificationScreen() {
         <Text style={styles.buttonText}>{loading ? "Mengambil token..." : "Ambil Expo Push Token"}</Text>
       </Pressable>
 
-      {status ? <Text style={styles.error}>{status}</Text> : null}
+      {status ? <ErrorMessage message={status} onRetry={() => void loadToken()} /> : null}
       {token ? (
         <Text selectable style={styles.token}>
           {token}
         </Text>
+      ) : !status && !loading ? (
+        <Text style={styles.subtitle}>Token belum diambil. Ketuk tombol di atas.</Text>
       ) : null}
     </ScrollView>
   );
@@ -61,6 +64,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.forest,
   },
   buttonText: { color: colors.white, fontWeight: "700" },
-  error: { color: "#C0392B", fontWeight: "600" },
   token: { color: colors.ink, padding: 12, borderRadius: 14, backgroundColor: colors.white, fontSize: 12 },
 });

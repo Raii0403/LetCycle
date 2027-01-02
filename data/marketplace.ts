@@ -8,7 +8,7 @@ export interface Product {
   sellerName: string;
   city: string;
   thumbnail: string;
-  // Terisi jika ini jualan milik user yang login (berasal dari Supabase).
+  // Id pemilik. Terisi untuk jualan pengguna dari Supabase, kosong untuk barang contoh dari API.
   ownerId?: string;
 }
 

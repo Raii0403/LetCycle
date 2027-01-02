@@ -2,17 +2,18 @@ import { colors } from "@/constants/colors";
 import { useAuth } from "@/context/AuthContext";
 import { useHomeData } from "@/context/HomeDataContext";
 import { useProfilePhoto } from "@/context/ProfilePhotoContext";
+import { confirmAction } from "@/utils/confirm";
 import { formatCompactRupiah, formatKg, formatNumber } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 // Profil dan ringkasan saldo pengguna.
 export function HeaderProfile() {
-  const { user, signOut } = useAuth();
+  const { user, username, signOut } = useAuth();
   const { photoUri } = useProfilePhoto();
-  const username =
-    (user?.user_metadata?.username as string | undefined) ?? "Pengguna";
+  const router = useRouter();
 
   return (
     <View style={styles.profileRow}>
@@ -38,17 +39,16 @@ export function HeaderProfile() {
         accessibilityRole="button"
         accessibilityLabel="Lihat notifikasi"
         style={styles.notificationButton}
-        onPress={() => Alert.alert("Notifikasi", "Belum ada notifikasi baru.")}
+        onPress={() => router.push("/local")}
       >
         <Ionicons name="notifications-outline" size={21} color={colors.white} />
-        <View style={styles.notificationDot} />
       </Pressable>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Keluar"
         style={styles.notificationButton}
-        onPress={() => signOut()}
+        onPress={() => confirmAction("Keluar", "Yakin ingin keluar dari akun ini?", "Keluar", () => void signOut())}
       >
         <Ionicons name="log-out-outline" size={21} color={colors.white} />
       </Pressable>
@@ -207,17 +207,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  notificationDot: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#FF8171",
-    borderWidth: 1,
-    borderColor: colors.forest,
   },
   balanceCard: {
     minHeight: 76,

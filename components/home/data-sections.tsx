@@ -1,3 +1,4 @@
+import { DepositItem } from "@/components/DepositItem";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { FormModal, type FormField, type FormValues } from "@/components/FormModal";
 import { Loading } from "@/components/Loading";
@@ -8,14 +9,17 @@ import { notifyDepositSaved } from "@/lib/notificationService";
 import { collectionPointService } from "@/services/collectionPointService";
 import { depositService, POINTS_PER_KG } from "@/services/depositService";
 import { wasteCategoryService } from "@/services/wasteCategoryService";
+import { commonStyles } from "@/styles/common";
 import type {
   CollectionPointRow,
   DepositRow,
   WasteCategoryRow,
 } from "@/types/home";
+import { confirmAction } from "@/utils/confirm";
 import { formatKg, formatNumber, parseDecimal } from "@/utils/format";
 import { openCollectionSearch, openDirections } from "@/utils/maps";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -35,21 +39,14 @@ function confirmRemove(
   remove: () => Promise<void>,
   reload: () => Promise<void>,
 ) {
-  Alert.alert("Hapus data", `Hapus "${title}"?`, [
-    { text: "Batal", style: "cancel" },
-    {
-      text: "Hapus",
-      style: "destructive",
-      onPress: async () => {
-        try {
-          await remove();
-          await reload();
-        } catch (e) {
-          Alert.alert("Gagal", e instanceof Error ? e.message : "Gagal menghapus.");
-        }
-      },
-    },
-  ]);
+  confirmAction("Hapus data", `Hapus "${title}"?`, "Hapus", async () => {
+    try {
+      await remove();
+      await reload();
+    } catch (e) {
+      Alert.alert("Gagal", e instanceof Error ? e.message : "Gagal menghapus.");
+    }
+  });
 }
 
 function EmptyState({
@@ -59,17 +56,19 @@ function EmptyState({
   dark = false,
 }: {
   message: string;
-  buttonLabel: string;
-  onAdd: () => void;
+  buttonLabel?: string;
+  onAdd?: () => void; // tanpa onAdd, tombol tambah tidak tampil
   dark?: boolean;
 }) {
   return (
     <View style={styles.empty}>
       <Text style={[styles.emptyText, dark && styles.emptyTextDark]}>{message}</Text>
-      <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={onAdd}>
-        <Ionicons name="add" size={16} color={colors.white} />
-        <Text style={styles.emptyButtonText}>{buttonLabel}</Text>
-      </Pressable>
+      {onAdd ? (
+        <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={onAdd}>
+          <Ionicons name="add" size={16} color={colors.white} />
+          <Text style={styles.emptyButtonText}>{buttonLabel}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -88,7 +87,7 @@ function AddButton({ label, onPress, dark = false }: { label: string; onPress: (
   );
 }
 
-// ---------- Tempat pengumpulan ----------
+// ---------- Tempat pengumpulan (hanya dipakai di Panel Admin) ----------
 
 const pointFields: FormField[] = [
   { key: "name", label: "Nama tempat", required: true, placeholder: "Contoh: Bank Sampah Hijau" },
@@ -126,9 +125,9 @@ export function CollectionPointsCard() {
   }
 
   return (
-    <View style={styles.card}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Tempat Pengumpulan Sampah</Text>
+    <View style={commonStyles.card}>
+      <View style={commonStyles.sectionHeader}>
+        <Text style={commonStyles.sectionTitle}>Tempat Pengumpulan Sampah</Text>
         <View style={styles.headerActions}>
           <AddButton label="Tambah tempat pengumpulan" onPress={() => setForm({ row: null })} />
           <Pressable
@@ -196,7 +195,7 @@ export function CollectionPointsCard() {
                     confirmRemove(p.name, () => collectionPointService.remove(p.id), reload)
                   }
                 >
-                  <Ionicons name="trash-outline" size={17} color="#C0392B" />
+                  <Ionicons name="trash-outline" size={17} color={colors.danger} />
                 </Pressable>
               </View>
             ))}
@@ -233,6 +232,7 @@ const CATEGORY_ICONS: { value: IconName; label: string; color: string }[] = [
   { value: "cube-outline", label: "Logam", color: "#E9EDE5" },
   { value: "water-outline", label: "Plastik", color: "#DDF0EA" },
   { value: "hardware-chip-outline", label: "Elektronik", color: "#E8E8D8" },
+  { value: "wine-outline", label: "Kaca", color: "#E3EAF5" },
 ];
 
 const categoryFields: FormField[] = [
@@ -247,7 +247,8 @@ const categoryFields: FormField[] = [
   },
 ];
 
-export function CategoriesSection() {
+// editable hanya diisi Panel Admin. Tanpa itu, daftar harga cuma bisa dibaca.
+export function CategoriesSection({ editable = false }: { editable?: boolean }) {
   const { categories, loading, error, retry, reload } = useHomeData();
   const [form, setForm] = useState<{ row: WasteCategoryRow | null } | null>(null);
 
@@ -264,23 +265,13 @@ export function CategoriesSection() {
     await reload();
   }
 
-  function openActions(c: WasteCategoryRow) {
-    Alert.alert(c.name, `Rp ${formatNumber(c.price_per_kg)} / kg`, [
-      { text: "Ubah", onPress: () => setForm({ row: c }) },
-      {
-        text: "Hapus",
-        style: "destructive",
-        onPress: () => confirmRemove(c.name, () => wasteCategoryService.remove(c.id), reload),
-      },
-      { text: "Batal", style: "cancel" },
-    ]);
-  }
-
   return (
     <View style={styles.categoriesSection}>
       <View style={styles.categoriesHeader}>
         <Text style={styles.categoriesTitle}>Kategori Sampah yang diterima</Text>
-        <AddButton dark label="Tambah kategori sampah" onPress={() => setForm({ row: null })} />
+        {editable ? (
+          <AddButton dark label="Tambah kategori sampah" onPress={() => setForm({ row: null })} />
+        ) : null}
       </View>
 
       {loading ? (
@@ -290,9 +281,9 @@ export function CategoriesSection() {
       ) : categories.length === 0 ? (
         <EmptyState
           dark
-          message="Belum ada kategori sampah, tambahkan yang pertama."
+          message={editable ? "Belum ada kategori sampah, tambahkan yang pertama." : "Belum ada kategori sampah."}
           buttonLabel="Tambah Kategori"
-          onAdd={() => setForm({ row: null })}
+          onAdd={editable ? () => setForm({ row: null }) : undefined}
         />
       ) : (
         <ScrollView
@@ -302,13 +293,7 @@ export function CategoriesSection() {
           accessibilityLabel="Kategori sampah yang diterima"
         >
           {categories.map((c) => (
-            <Pressable
-              key={c.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${c.name}, Rp ${formatNumber(c.price_per_kg)} per kilogram. Ketuk untuk ubah atau hapus`}
-              style={styles.categoryCard}
-              onPress={() => openActions(c)}
-            >
+            <View key={c.id} style={styles.categoryCard}>
               <View style={[styles.categoryIcon, { backgroundColor: c.color }]}>
                 <Ionicons name={c.icon as IconName} size={23} color={colors.forest} />
               </View>
@@ -317,7 +302,27 @@ export function CategoriesSection() {
               </Text>
               <Text style={styles.categoryPrice}>Rp {formatNumber(c.price_per_kg)}</Text>
               <Text style={styles.categoryUnit}>/ kg</Text>
-            </Pressable>
+              {editable ? (
+                <View style={styles.headerActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ubah ${c.name}`}
+                    style={styles.iconButton}
+                    onPress={() => setForm({ row: c })}
+                  >
+                    <Ionicons name="create-outline" size={17} color={colors.forest} />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Hapus ${c.name}`}
+                    style={styles.iconButton}
+                    onPress={() => confirmRemove(c.name, () => wasteCategoryService.remove(c.id), reload)}
+                  >
+                    <Ionicons name="trash-outline" size={17} color={colors.danger} />
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
           ))}
         </ScrollView>
       )}
@@ -350,7 +355,7 @@ export function DepositsSection() {
 
   function openForm(row: DepositRow | null) {
     if (categories.length === 0) {
-      Alert.alert("Belum ada kategori", "Tambahkan kategori sampah dulu sebelum mencatat setoran.");
+      Alert.alert("Belum ada kategori", "Minta admin menambahkan kategori sampah dulu.");
       return;
     }
     setForm({ row });
@@ -391,10 +396,13 @@ export function DepositsSection() {
   }
 
   return (
-    <View style={styles.card}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Riwayat Setoran</Text>
-        <AddButton label="Catat setoran" onPress={() => openForm(null)} />
+    <View style={commonStyles.card}>
+      <Pressable accessibilityRole="button" style={commonStyles.button} onPress={() => openForm(null)}>
+        <Ionicons name="add" size={18} color={colors.white} />
+        <Text style={commonStyles.buttonText}>Catat Setoran</Text>
+      </Pressable>
+      <View style={[commonStyles.sectionHeader, styles.historyHeader]}>
+        <Text style={commonStyles.sectionTitle}>Riwayat Setoran ({deposits.length})</Text>
       </View>
 
       {loading ? (
@@ -403,49 +411,19 @@ export function DepositsSection() {
         <ErrorMessage message={error} onRetry={() => void retry()} />
       ) : deposits.length === 0 ? (
         <EmptyState
-          message="Belum ada setoran, catat setoran pertama Anda."
-          buttonLabel="Catat Setoran"
-          onAdd={() => openForm(null)}
+          message="Belum ada setoran. Ketuk Catat Setoran untuk memulai."
         />
       ) : (
         <View style={styles.tpsList}>
           {deposits.map((d) => (
-            <View key={d.id} style={styles.tpsItem}>
-              <View style={styles.tpsIcon}>
-                <Ionicons name="repeat-outline" size={17} color={colors.green} />
-              </View>
-              <View style={styles.tpsDetails}>
-                <Text style={styles.tpsName}>
-                  {d.category_name} · {formatKg(Number(d.weight_kg))}
-                </Text>
-                <Text style={styles.tpsPhone}>
-                  Rp {formatNumber(d.amount)} · {formatNumber(d.points)} poin
-                  {d.bottle_count > 0 ? ` · ${d.bottle_count} botol` : ""}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Ubah setoran"
-                style={styles.iconButton}
-                onPress={() => openForm(d)}
-              >
-                <Ionicons name="create-outline" size={17} color={colors.forest} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Hapus setoran"
-                style={styles.iconButton}
-                onPress={() =>
-                  confirmRemove(
-                    `setoran ${d.category_name}`,
-                    () => depositService.remove(d.id),
-                    reload,
-                  )
-                }
-              >
-                <Ionicons name="trash-outline" size={17} color="#C0392B" />
-              </Pressable>
-            </View>
+            <DepositItem
+              key={d.id}
+              deposit={d}
+              onEdit={() => openForm(d)}
+              onDelete={() =>
+                confirmRemove(`setoran ${d.category_name}`, () => depositService.remove(d.id), reload)
+              }
+            />
           ))}
         </View>
       )}
@@ -470,22 +448,46 @@ export function DepositsSection() {
   );
 }
 
+// ---------- Ringkasan setoran di Beranda ----------
+
+const RECENT_COUNT = 3;
+
+export function RecentDeposits() {
+  const router = useRouter();
+  const { deposits, loading, error, retry } = useHomeData();
+
+  return (
+    <View style={commonStyles.card}>
+      <View style={commonStyles.sectionHeader}>
+        <Text style={commonStyles.sectionTitle}>Setoran Terakhir</Text>
+        <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.replace("/deposits")}>
+          <Text style={styles.seeAll}>Lihat semua</Text>
+        </Pressable>
+      </View>
+      {loading ? (
+        <Loading message="Memuat setoran..." />
+      ) : error ? (
+        <ErrorMessage message={error} onRetry={() => void retry()} />
+      ) : deposits.length === 0 ? (
+        <EmptyState
+          message="Belum ada setoran."
+          buttonLabel="Catat Setoran"
+          onAdd={() => router.replace("/deposits")}
+        />
+      ) : (
+        <View style={styles.tpsList}>
+          {deposits.slice(0, RECENT_COUNT).map((d) => (
+            <DepositItem key={d.id} deposit={d} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  card: {
-    padding: 14,
-    borderRadius: 19,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#E9EEE5",
-  },
-  sectionHeader: {
-    minHeight: 38,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 7,
-  },
-  sectionTitle: { color: colors.ink, fontSize: 15, fontWeight: "800", flexShrink: 1 },
+  historyHeader: { marginTop: 10 },
+  seeAll: { color: colors.green, fontSize: 12, fontWeight: "800" },
   headerActions: { flexDirection: "row", alignItems: "center" },
   addButton: {
     width: 32,

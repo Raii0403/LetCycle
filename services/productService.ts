@@ -71,6 +71,11 @@ const CITIES = ["Purwokerto", "Banyumas", "Purbalingga", "Cilacap", "Sokaraja"];
 
 let cachedProducts: Product[] | null = null;
 
+// Dipanggil saat akun berganti agar data akun lama tidak terpakai.
+export function clearProductCache() {
+  cachedProducts = null;
+}
+
 function listingToProduct(row: ListingRow): Product {
   return {
     id: row.id,
@@ -85,7 +90,7 @@ function listingToProduct(row: ListingRow): Product {
   };
 }
 
-// Menghapus jualan milik user dari Supabase dan dari cache lokal.
+// Menghapus jualan (milik sendiri, atau milik siapa pun bagi admin) dari Supabase dan dari cache lokal.
 export async function removeProduct(id: string): Promise<void> {
   await deleteListing(id);
   cachedProducts = (cachedProducts ?? []).filter((p) => p.id !== id);
@@ -109,7 +114,7 @@ export async function getProducts(forceRefresh = false): Promise<Product[]> {
         ),
       ),
     ),
-    // Jualan milik user dari Supabase (dibatasi RLS).
+    // Jualan semua pengguna dari Supabase.
     fetchListings(),
   ]);
   if (!forceRefresh) await delay(1000);
@@ -134,4 +139,10 @@ export async function getProducts(forceRefresh = false): Promise<Product[]> {
   const all = [...listings.map(listingToProduct), ...products];
   cachedProducts = all;
   return all;
+}
+
+// Mencari satu barang untuk halaman detail. Null jika barangnya tidak ada.
+export async function getProductById(id: string): Promise<Product | null> {
+  const products = await getProducts();
+  return products.find((product) => product.id === id) ?? null;
 }

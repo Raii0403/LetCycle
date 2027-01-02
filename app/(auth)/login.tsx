@@ -1,5 +1,6 @@
 import { colors } from "@/constants/colors";
 import { supabase } from "@/lib/supabase";
+import { commonStyles } from "@/styles/common";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -78,7 +79,7 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          <Text style={styles.brand}>LetsCycle</Text>
+          <Text style={styles.brand}>LetCycle</Text>
           <Text style={styles.title}>
             {isRegistering ? "Buat Akun" : "Masuk"}
           </Text>
@@ -87,7 +88,7 @@ export default function LoginScreen() {
             <>
               <Text style={styles.label}>Username</Text>
               <TextInput
-                style={styles.input}
+                style={commonStyles.input}
                 value={username}
                 onChangeText={setUsername}
                 placeholder="Nama panggilan"
@@ -100,7 +101,7 @@ export default function LoginScreen() {
 
           <Text style={styles.label}>Email</Text>
           <TextInput
-            style={styles.input}
+            style={commonStyles.input}
             value={email}
             onChangeText={setEmail}
             placeholder="nama@email.com"
@@ -112,7 +113,7 @@ export default function LoginScreen() {
 
           <Text style={styles.label}>Password</Text>
           <TextInput
-            style={styles.input}
+            style={commonStyles.input}
             value={password}
             onChangeText={setPassword}
             placeholder="Minimal 6 karakter"
@@ -172,16 +173,6 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.ink, fontSize: 26, fontWeight: "800", marginBottom: 12 },
   label: { color: colors.muted, fontSize: 12, fontWeight: "700", marginTop: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#D4E0D3",
-    backgroundColor: colors.paleMint,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: colors.ink,
-    fontSize: 15,
-  },
   button: {
     marginTop: 18,
     minHeight: 48,

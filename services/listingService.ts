@@ -5,7 +5,7 @@ import type {
   ListingUpdate,
 } from "@/types/listing";
 
-// Semua query dibatasi RLS: hanya baris milik user yang sedang login.
+// RLS: semua pengguna login boleh membaca, tetapi hanya pemilik (atau admin untuk hapus) yang boleh mengelola.
 
 export async function fetchListings(): Promise<ListingRow[]> {
   const { data, error } = await supabase

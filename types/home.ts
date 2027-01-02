@@ -1,7 +1,7 @@
 // Baris tabel public.waste_categories.
 export interface WasteCategoryRow {
   id: string;
-  user_id: string;
+  user_id: string | null; // null untuk kategori awal dari migrasi
   created_at: string;
   name: string;
   price_per_kg: number;
@@ -16,7 +16,7 @@ export type WasteCategoryInsert = Pick<
 // Baris tabel public.collection_points.
 export interface CollectionPointRow {
   id: string;
-  user_id: string;
+  user_id: string | null;
   created_at: string;
   name: string;
   address: string;

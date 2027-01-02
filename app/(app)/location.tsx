@@ -10,26 +10,28 @@
  */
 
 // 1.1 IMPORT SECTION
+import { ErrorMessage } from "@/components/ErrorMessage";
 import { LocationStatusView } from "@/components/location/LocationStatusView";
 import type { NearbyMapHandle } from "@/components/location/nearbyMapProps";
 import { NearbyTpsMap } from "@/components/location/NearbyTpsMap";
 import { TpsDetailCard } from "@/components/location/TpsDetailCard";
 import { TpsListItem } from "@/components/location/TpsListItem";
 import { colors } from "@/constants/colors";
-import { tpsLocations } from "@/constants/tpsLocations";
+import { useHomeData } from "@/context/HomeDataContext";
 import { useNearestTps } from "@/hooks/useNearestTps";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { locationService } from "@/services/LocationService";
 import type { RankedTps } from "@/types/location";
 import { Ionicons } from "@expo/vector-icons";
 import { useRef, useState, type ComponentRef } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 
 // 1.2 EXPORT DEFAULT FUNCTION
 export default function LocationScreen() {
   // 2.1 STATE
   const { coordinate, status, canAskAgain, error, refresh } = useUserLocation();
-  const { rankedPoints, nearest } = useNearestTps(coordinate);
+  const { allPoints, rankedPoints, nearest } = useNearestTps(coordinate);
+  const homeData = useHomeData(); // tempat pengumpulan yang ditambah admin
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routeError, setRouteError] = useState("");
   const mapRef = useRef<NearbyMapHandle>(null);
@@ -37,7 +39,7 @@ export default function LocationScreen() {
 
   // 2.2 FUNCTION
   function selectPoint(id: string) {
-    const point = tpsLocations.find((item) => item.id === id);
+    const point = allPoints.find((item) => item.id === id);
     if (!point) return;
     setSelectedId(id);
     setRouteError("");
@@ -66,11 +68,22 @@ export default function LocationScreen() {
 
   // 2.4 MAIN RENDER
   return (
-    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      ref={scrollRef}
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={homeData.refreshing}
+          onRefresh={() => void homeData.refresh()}
+          tintColor={colors.forest}
+        />
+      }
+    >
       <View>
         <NearbyTpsMap
           ref={mapRef}
-          points={tpsLocations}
+          points={allPoints}
           userCoordinate={coordinate}
           nearestId={nearestId}
           onSelect={selectPoint}
@@ -100,6 +113,9 @@ export default function LocationScreen() {
       {routeError ? <Text accessibilityRole="alert" style={styles.error}>{routeError}</Text> : null}
 
       <Text style={styles.heading}>Bank sampah dan TPS ({rankedPoints.length})</Text>
+      {homeData.error ? (
+        <ErrorMessage message={homeData.error} onRetry={() => void homeData.retry()} />
+      ) : null}
       {rankedPoints.map((point) => (
         <TpsListItem
           key={point.id}
@@ -109,7 +125,7 @@ export default function LocationScreen() {
           onPress={() => selectPoint(point.id)}
         />
       ))}
-      <Text style={styles.note}>Data TPS adalah contoh (dummy). Jarak dihitung garis lurus, bukan jarak jalan.</Text>
+      <Text style={styles.note}>TPS bawaan adalah contoh (dummy), sisanya ditambah admin. Jarak dihitung garis lurus, bukan jarak jalan.</Text>
     </ScrollView>
   );
 }

@@ -1,7 +1,10 @@
+// Muhammad Iqbal Habibi 202410370110231
+
 import { AddProductModal } from "@/components/AddProductModal";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Loading } from "@/components/Loading";
 import { colors } from "@/constants/colors";
+import { useAuth } from "@/context/AuthContext";
 import { formatRupiah, type Product } from "@/data/marketplace";
 import {
   addFavorite,
@@ -13,7 +16,10 @@ import {
   getProducts,
   removeProduct,
 } from "@/services/productService";
+import { marketplaceStyles as styles } from "@/styles/marketplace";
+import { confirmAction } from "@/utils/confirm";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
   useEffect,
   useMemo,
@@ -28,7 +34,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   useWindowDimensions,
@@ -75,11 +80,15 @@ async function loadFavorites(
 function ProductCard({
   item,
   isFavorite,
+  canDelete,
+  onOpen,
   onToggleFavorite,
   onDelete,
 }: {
   item: Product;
   isFavorite: boolean;
+  canDelete: boolean;
+  onOpen: (item: Product) => void;
   onToggleFavorite: (item: Product) => void;
   onDelete: (item: Product) => void;
 }) {
@@ -104,10 +113,10 @@ function ProductCard({
             color={isFavorite ? "#D94B4B" : colors.muted}
           />
         </Pressable>
-        {item.ownerId ? (
+        {canDelete ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Hapus jualan saya"
+            accessibilityLabel={`Hapus ${item.name}`}
             style={styles.deleteButton}
             onPress={() => onDelete(item)}
           >
@@ -139,16 +148,12 @@ function ProductCard({
         </View>
         <Pressable
           accessibilityRole="button"
-          style={styles.contactButton}
-          onPress={() =>
-            Alert.alert(
-              "Hubungi penjual",
-              `Kirim pesan ke ${item.sellerName} tentang "${item.name}".`,
-            )
-          }
+          accessibilityLabel={`Lihat detail ${item.name}`}
+          style={styles.detailButton}
+          onPress={() => onOpen(item)}
         >
-          <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.white} />
-          <Text style={styles.contactText}>Hubungi Penjual</Text>
+          <Ionicons name="eye-outline" size={15} color={colors.white} />
+          <Text style={styles.detailText}>Lihat Detail</Text>
         </Pressable>
       </View>
     </View>
@@ -157,6 +162,8 @@ function ProductCard({
 
 export default function MarketplaceScreen() {
   const { width } = useWindowDimensions();
+  const router = useRouter();
+  const { user, isAdmin } = useAuth();
   // Jumlah kolom menyesuaikan lebar layar.
   const columns = width >= 900 ? 3 : 2;
 
@@ -215,22 +222,24 @@ export default function MarketplaceScreen() {
     }
   }
 
+  // Hanya jualan pengguna (punya ownerId) yang bisa dihapus: oleh pemiliknya atau admin.
+  function canDelete(item: Product) {
+    return item.ownerId !== undefined && (item.ownerId === user?.id || isAdmin);
+  }
+
+  function openDetail(item: Product) {
+    router.push({ pathname: "/product/[id]", params: { id: item.id } });
+  }
+
   function confirmDelete(item: Product) {
-    Alert.alert("Hapus jualan", `Hapus "${item.name}" dari jualan Anda?`, [
-      { text: "Batal", style: "cancel" },
-      {
-        text: "Hapus",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await removeProduct(item.id);
-            setProducts((prev) => prev.filter((p) => p.id !== item.id));
-          } catch (e) {
-            Alert.alert("Gagal", e instanceof Error ? e.message : "Gagal menghapus.");
-          }
-        },
-      },
-    ]);
+    confirmAction("Hapus jualan", `Hapus "${item.name}" dari Marketplace?`, "Hapus", async () => {
+      try {
+        await removeProduct(item.id);
+        setProducts((prev) => prev.filter((p) => p.id !== item.id));
+      } catch (e) {
+        Alert.alert("Gagal", e instanceof Error ? e.message : "Gagal menghapus.");
+      }
+    });
   }
 
   // Dijalankan setiap kali query berubah: tunggu 300 ms setelah user berhenti
@@ -353,6 +362,8 @@ export default function MarketplaceScreen() {
             <ProductCard
               item={item}
               isFavorite={favoriteIds.has(item.id)}
+              canDelete={canDelete(item)}
+              onOpen={openDetail}
               onToggleFavorite={(p) => void toggleFavorite(p)}
               onDelete={confirmDelete}
             />
@@ -362,124 +373,3 @@ export default function MarketplaceScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 1000,
-    alignSelf: "center",
-    paddingHorizontal: 12,
-    paddingTop: 12,
-    backgroundColor: colors.paleMint,
-  },
-  topRow: { flexDirection: "row", gap: 8 },
-  sellButton: {
-    minHeight: 46,
-    paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: 12,
-    backgroundColor: colors.forest,
-  },
-  sellText: { color: colors.white, fontWeight: "800" },
-  searchBox: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#DCE5D7",
-  },
-  input: { flex: 1, minHeight: 44, color: colors.ink },
-  chipScroll: { flexGrow: 0, marginVertical: 10 },
-  chipList: { gap: 8 },
-  chip: {
-    minHeight: 38,
-    paddingHorizontal: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 19,
-    backgroundColor: "#E9F0E7",
-  },
-  chipActive: { backgroundColor: colors.forest },
-  chipText: { color: "#49634E", fontSize: 12, fontWeight: "600" },
-  chipTextActive: { color: colors.white, fontWeight: "800" },
-  list: { paddingBottom: 16 },
-  row: { gap: 10 },
-  card: {
-    flex: 1,
-    marginBottom: 10,
-    borderRadius: 16,
-    overflow: "hidden",
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: "#E9EEE5",
-  },
-  image: { width: "100%", aspectRatio: 1, backgroundColor: colors.mint },
-  cardBody: { padding: 10, gap: 6 },
-  conditionBadge: {
-    alignSelf: "flex-start",
-    overflow: "hidden",
-    borderRadius: 5,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    color: colors.deepForest,
-    backgroundColor: "#DDF1D8",
-    fontSize: 9,
-    fontWeight: "800",
-  },
-  name: { minHeight: 34, color: colors.ink, fontWeight: "700", fontSize: 13, lineHeight: 17 },
-  price: { color: colors.green, fontWeight: "800", fontSize: 15 },
-  sellerRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  avatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.gold,
-  },
-  avatarText: { color: colors.deepForest, fontWeight: "800", fontSize: 12 },
-  sellerInfo: { flex: 1 },
-  sellerName: { color: colors.ink, fontSize: 11, fontWeight: "700" },
-  cityRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-  city: { color: colors.muted, fontSize: 10, flexShrink: 1 },
-  favButton: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  deleteButton: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#D94B4B",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  contactButton: {
-    minHeight: 38,
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 10,
-    backgroundColor: colors.forest,
-  },
-  contactText: { color: "#FFFFFF", fontWeight: "800", fontSize: 11 },
-  empty: { textAlign: "center", color: colors.muted, marginTop: 24 },
-});

@@ -12,6 +12,7 @@ function mapPostToArticle(post: PostApi): Article {
     publishedAt: "Terbaru",
     readTime: `${readMinutes} mnt`,
     title: post.title,
+    body: post.body,
     icon: "newspaper-outline",
     color: ["#45C985", "#0E9B71"],
   };
