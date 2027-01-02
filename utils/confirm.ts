@@ -16,3 +16,9 @@ export function confirmAction(
     { text: confirmLabel, style: "destructive", onPress: onConfirm },
   ]);
 }
+
+// Pemberitahuan singkat, misalnya saat sebuah aksi gagal.
+export function showMessage(title: string, message: string) {
+  if (Platform.OS === "web") window.alert(`${title}\n${message}`);
+  else Alert.alert(title, message);
+}

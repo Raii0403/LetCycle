@@ -55,3 +55,6 @@ supabase/.branches/
 *service-account*.json
 *service_account*.json
 *serviceAccount*.json
+
+# Gambar dan HTML acuan desain, bukan bagian aplikasi
+LetCycle-Desain/

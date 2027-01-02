@@ -9,25 +9,24 @@
 
 // 1.1 IMPORT SECTION
 import { profilePhotoService } from "@/services/ProfilePhotoService";
+import { getMessage } from "@/utils/errors";
 import { openAppSettings } from "@/utils/settings";
 import { useState } from "react";
 import { Alert, Platform } from "react-native";
 
-const DENIED_MESSAGE = "Izin galeri diperlukan untuk memilih foto profil.";
-
 // 1.2 EXPORT FUNCTION
-// Pilih satu foto persegi dari galeri. Null bila ditolak, dibatalkan, atau gagal.
+// Ambil satu foto persegi dari kamera atau galeri. Null bila ditolak, dibatalkan, atau gagal.
 export function useImagePicker() {
   // 2.1 STATE
   const [error, setError] = useState("");
 
   // 2.2 FUNCTION
-  function showPermissionDenied(canAskAgain: boolean) {
-    setError(DENIED_MESSAGE); // Alert tidak tampil di web, jadi pesannya juga ditulis di layar.
+  function showPermissionDenied(message: string, canAskAgain: boolean) {
+    setError(message); // Alert tidak tampil di web, jadi pesannya juga ditulis di layar.
     if (Platform.OS === "web") return;
     Alert.alert(
       "Izin ditolak",
-      DENIED_MESSAGE,
+      message,
       canAskAgain
         ? [{ text: "OK" }]
         : [
@@ -37,14 +36,17 @@ export function useImagePicker() {
     );
   }
 
-  async function pickImage(): Promise<string | null> {
+  async function pickImage(source: "camera" | "gallery"): Promise<string | null> {
     setError("");
     try {
-      const result = await profilePhotoService.pickFromGallery();
-      if (result.type === "denied") showPermissionDenied(result.canAskAgain);
+      const result = await profilePhotoService.pick(source);
+      if (result.type === "denied") {
+        const name = source === "camera" ? "kamera" : "galeri";
+        showPermissionDenied(`Izin ${name} diperlukan untuk memilih foto.`, result.canAskAgain);
+      }
       return result.type === "picked" ? result.uri : null;
     } catch (pickError) {
-      setError(pickError instanceof Error ? pickError.message : "Galeri tidak dapat dibuka.");
+      setError(getMessage(pickError));
       return null;
     }
   }

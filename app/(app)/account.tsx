@@ -4,130 +4,191 @@
  * 1.2 EXPORT DEFAULT FUNCTION
  *     2.1 STATE
  *     2.2 FUNCTION
- *     2.3 CONDITIONAL RENDERING + 2.4 MAIN RENDER
+ *     2.3 CONDITIONAL RENDERING
+ *     2.4 MAIN RENDER
  */
 
 // 1.1 IMPORT SECTION
+import { LevelRow } from "@/components/account/LevelRow";
+import { MenuItem } from "@/components/account/MenuItem";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { Loading } from "@/components/Loading";
-import { PhotoSourceModal } from "@/components/profile/PhotoSourceModal";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { AppText } from "@/components/ui/AppText";
+import { Card } from "@/components/ui/Card";
+import { Screen } from "@/components/ui/Screen";
 import { colors } from "@/constants/colors";
+import { getLevelIndex, levels } from "@/constants/levels";
 import { useAuth } from "@/context/AuthContext";
+import { useHomeData } from "@/context/HomeDataContext";
 import { useProfilePhoto } from "@/context/ProfilePhotoContext";
-import { useImagePicker } from "@/hooks/useImagePicker";
-import { accountStyles as styles } from "@/styles/account";
+import { useShop } from "@/context/ShopContext";
+import { useLoad } from "@/hooks/useLoad";
+import { getDailyReminder } from "@/lib/notificationService";
+import { fetchMyOrders, fetchStoreOrders } from "@/services/orderService";
 import { commonStyles } from "@/styles/common";
-import { confirmAction } from "@/utils/confirm";
-import { Ionicons } from "@expo/vector-icons";
+import { confirmAction, showMessage } from "@/utils/confirm";
+import { getMessage } from "@/utils/errors";
+import { formatClock, formatNumber } from "@/utils/format";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-
-// Satu baris menu di layar Akun.
-function MenuItem({
-  icon,
-  label,
-  onPress,
-  danger = false,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  onPress: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      style={[styles.menuItem, danger && styles.menuItemLast]}
-      onPress={onPress}
-    >
-      <Ionicons name={icon} size={20} color={danger ? colors.danger : colors.green} />
-      <Text style={[styles.menuText, danger && styles.menuTextDanger]}>{label}</Text>
-      {danger ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
-    </Pressable>
-  );
-}
+import { useCallback } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
 // 1.2 EXPORT DEFAULT FUNCTION
 export default function AccountScreen() {
   // 2.1 STATE
   const router = useRouter();
-  const { user, username, isAdmin, profileLoading, profileError, reloadProfile, signOut } = useAuth();
-  const { photoUri, savePhoto } = useProfilePhoto();
-  const { error: pickError, pickImage, clearError } = useImagePicker();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [photoError, setPhotoError] = useState("");
+  const { user, username, profile, isAdmin, profileError, reloadProfile, signOut } = useAuth();
+  const { photoUri } = useProfilePhoto();
+  const { totals, refreshing, refresh } = useHomeData();
+  const { myStore, favoriteIds, loading: shopLoading, error: shopError, reload: reloadShop } = useShop();
+  const userId = user?.id ?? "";
+  const storeId = myStore?.id ?? "";
+
+  // Keterangan kecil di menu: pesanan siap diambil, pesanan baru, dan jam pengingat.
+  const loadInfo = useCallback(async () => {
+    const [orders, incoming, reminder] = await Promise.all([
+      userId ? fetchMyOrders(userId) : [],
+      storeId ? fetchStoreOrders(storeId) : [],
+      getDailyReminder().catch(() => null), // tidak didukung di web
+    ]);
+    return {
+      ready: orders.filter((order) => order.status === "siap_diambil").length,
+      incoming: incoming.filter((order) => order.status === "menunggu").length,
+      reminder,
+    };
+  }, [userId, storeId]);
+  const { data: info, reload: reloadInfo } = useLoad(loadInfo);
 
   // 2.2 FUNCTION
-  function openPhotoModal() {
-    clearError();
-    setPhotoError("");
-    setIsModalOpen(true);
+  async function refreshAll() {
+    await Promise.all([refresh(), reloadProfile(), reloadShop(), reloadInfo()]);
   }
 
-  async function pickFromGallery() {
-    setPhotoError("");
-    try {
-      const uri = await pickImage();
-      if (!uri) return; // Dibatalkan atau ditolak: foto profil tidak berubah.
-      setIsSaving(true);
-      await savePhoto(uri);
-    } catch (saveError) {
-      setPhotoError(saveError instanceof Error ? saveError.message : "Gagal mengganti foto profil.");
-    } finally {
-      setIsSaving(false);
+  function openStore() {
+    if (shopLoading) return;
+    if (shopError) {
+      showMessage("Toko saya", shopError);
+      void reloadShop();
+      return;
     }
+    router.push(myStore ? "/my-store" : "/store-form");
   }
 
   function confirmSignOut() {
-    confirmAction("Keluar", "Yakin ingin keluar dari akun ini?", "Keluar", () => void signOut());
+    confirmAction("Keluar", "Yakin ingin keluar dari akun ini?", "Keluar", async () => {
+      try {
+        await signOut();
+      } catch (e) {
+        showMessage("Keluar", getMessage(e));
+      }
+    });
   }
 
-  // 2.3 CONDITIONAL RENDERING + 2.4 MAIN RENDER
+  // 2.3 CONDITIONAL RENDERING
+  const next = levels[getLevelIndex(totals.points) + 1]; // undefined jika sudah level tertinggi
+  const storeInfo = !myStore
+    ? "Buka toko"
+    : info?.incoming
+      ? `${info.incoming} pesanan baru`
+      : myStore.is_open
+        ? undefined
+        : "Tutup";
+
+  // 2.4 MAIN RENDER
   return (
-    <ScrollView style={commonStyles.screen} contentContainerStyle={commonStyles.content}>
-      <View style={[commonStyles.card, styles.profileCard]}>
-        <ProfileAvatar uri={photoUri} disabled={isSaving} onPress={openPhotoModal} />
-        {isSaving ? <Text style={commonStyles.note}>Menyimpan foto profil...</Text> : null}
-        {photoError || pickError ? (
-          <Text accessibilityRole="alert" style={styles.photoError}>{photoError || pickError}</Text>
-        ) : null}
+    <Screen
+      topColor={colors.teal}
+      refreshing={refreshing}
+      onRefresh={() => void refreshAll()}
+      contentStyle={commonStyles.column}
+      hero={
+        <View style={[commonStyles.hero, styles.hero]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ubah profil dan foto"
+            style={commonStyles.row}
+            onPress={() => router.push("/edit-profile")}
+          >
+            <ProfileAvatar uri={photoUri} name={username} size={76} />
+            <View style={commonStyles.flex}>
+              <AppText variant="h1" color={colors.white} numberOfLines={1} style={styles.name}>
+                {username}
+              </AppText>
+              <AppText variant="small" color={colors.onTeal} numberOfLines={2}>
+                {[user?.email, profile?.city].filter(Boolean).join(", ")}
+              </AppText>
+            </View>
+          </Pressable>
 
-        {profileLoading ? (
-          <Loading message="Memuat profil..." />
-        ) : (
-          <>
-            <Text style={styles.name}>{username}</Text>
-            <Text style={styles.email}>{user?.email}</Text>
-            {profileError ? (
-              <ErrorMessage message={profileError} onRetry={() => void reloadProfile()} />
-            ) : (
-              <Text style={[styles.roleBadge, isAdmin && styles.roleAdmin]}>
-                {isAdmin ? "Admin" : "User"}
-              </Text>
-            )}
-          </>
-        )}
-      </View>
+          <View style={[commonStyles.spread, styles.points]}>
+            <AppText variant="number" color={colors.white}>
+              {formatNumber(totals.points)}
+              <AppText variant="h3" color={colors.white}>
+                {" "}
+                poin
+              </AppText>
+            </AppText>
+            <AppText variant="small" color={colors.onTeal} style={styles.next}>
+              {next
+                ? `${formatNumber(next.minPoints - totals.points)} poin lagi\nmenjadi ${next.name}`
+                : "Kamu sudah di\nlevel tertinggi"}
+            </AppText>
+          </View>
+          <LevelRow points={totals.points} />
+        </View>
+      }
+    >
+      {profileError ? (
+        <ErrorMessage message={profileError} onRetry={() => void reloadProfile()} />
+      ) : null}
 
-      <View style={commonStyles.card}>
-        {/* Modul 6: pintu masuk demo notifikasi */}
-        <MenuItem icon="notifications-outline" label="Notifikasi" onPress={() => router.push("/local")} />
-        <MenuItem icon="key-outline" label="Token Push" onPress={() => router.push("/push")} />
+      <Card style={styles.menu}>
+        <MenuItem
+          icon="package"
+          label="Pesanan saya"
+          info={info?.ready ? `${info.ready} siap diambil` : undefined}
+          onPress={() => router.push("/orders")}
+        />
+        <MenuItem icon="store" label="Toko saya" info={storeInfo} onPress={openStore} />
+        <MenuItem
+          last
+          icon="heart"
+          label="Favorit saya"
+          info={favoriteIds.length > 0 ? String(favoriteIds.length) : undefined}
+          onPress={() => router.push("/favorites")}
+        />
+      </Card>
+
+      <Card style={styles.menu}>
+        <MenuItem icon="user" label="Ubah profil" onPress={() => router.push("/edit-profile")} />
+        <MenuItem
+          icon="bell"
+          label="Pengingat setor"
+          info={info?.reminder ? formatClock(info.reminder.hour, info.reminder.minute) : "Mati"}
+          onPress={() => router.push("/reminder")}
+        />
+        <MenuItem last icon="lock" label="Ganti kata sandi" onPress={() => router.push("/password")} />
+      </Card>
+
+      <Card style={styles.menu}>
         {isAdmin ? (
-          <MenuItem icon="settings-outline" label="Panel Admin" onPress={() => router.push("/admin")} />
+          <MenuItem
+            icon="shield"
+            label="Panel admin"
+            info="Khusus admin"
+            onPress={() => router.push("/admin")}
+          />
         ) : null}
-        <MenuItem danger icon="log-out-outline" label="Keluar" onPress={confirmSignOut} />
-      </View>
-
-      <PhotoSourceModal
-        visible={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onTakePhoto={() => router.push("/camera")}
-        onPickFromGallery={() => void pickFromGallery()}
-      />
-    </ScrollView>
+        <MenuItem last danger icon="log-out" label="Keluar" onPress={confirmSignOut} />
+      </Card>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { backgroundColor: colors.teal },
+  name: { fontSize: 32 },
+  points: { marginTop: 14 },
+  next: { textAlign: "right" },
+  menu: { paddingVertical: 4 },
+});

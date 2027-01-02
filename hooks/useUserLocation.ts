@@ -19,9 +19,12 @@ type LocationResult =
   | { status: "error"; message: string };
 
 // Minta izin -> cek status -> ambil posisi -> nama tempat. Belum menyentuh state.
-async function readLocation(): Promise<LocationResult> {
+// Dengan ask = false, dialog izin tidak dimunculkan; cukup melihat izin yang sudah ada.
+async function readLocation(ask: boolean): Promise<LocationResult> {
   try {
-    const permission = await locationService.requestPermission();
+    const permission = ask
+      ? await locationService.requestPermission()
+      : await locationService.getPermission();
     if (permission.status !== "granted") {
       return { status: "denied", canAskAgain: permission.canAskAgain };
     }
@@ -39,12 +42,12 @@ async function readLocation(): Promise<LocationResult> {
 }
 
 // 1.2 EXPORT FUNCTION
-// Posisi user. Dibaca otomatis saat layar dibuka; `refresh` untuk mencoba lagi.
+// Posisi user. Dibaca otomatis jika izinnya sudah ada; selain itu menunggu tombol (`refresh`).
 export function useUserLocation() {
   // 2.1 STATE
   const [location, setLocation] = useState<LocationObject | null>(null);
   const [placeName, setPlaceName] = useState<string | null>(null);
-  const [status, setStatus] = useState<LocationStatus>("loading");
+  const [status, setStatus] = useState<LocationStatus>("idle");
   const [canAskAgain, setCanAskAgain] = useState(true);
   const [error, setError] = useState("");
 
@@ -73,14 +76,14 @@ export function useUserLocation() {
 
   async function refresh() {
     setStatus("loading");
-    applyResult(await readLocation());
+    applyResult(await readLocation(true));
   }
 
   useEffect(() => {
     let isMounted = true;
     async function loadOnOpen() {
-      const result = await readLocation(); // try/catch ada di dalam readLocation
-      if (isMounted) applyResult(result);
+      const result = await readLocation(false); // try/catch ada di dalam readLocation
+      if (isMounted && result.status === "ready") applyResult(result);
     }
     void loadOnOpen();
     return () => {
@@ -89,5 +92,5 @@ export function useUserLocation() {
   }, [applyResult]);
 
   // 2.3 RETURN
-  return { location, coordinate, placeName, status, canAskAgain, error, refresh };
+  return { coordinate, placeName, status, canAskAgain, error, refresh };
 }

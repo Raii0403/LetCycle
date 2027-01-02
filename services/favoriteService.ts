@@ -1,38 +1,23 @@
 import { supabase } from "@/lib/supabase";
-import type { FavoriteInsert, FavoriteRow } from "@/types/listing";
+import { toFriendlyError } from "@/utils/errors";
 
-export async function fetchFavorites(): Promise<FavoriteRow[]> {
+// Id barang favorit milik akun yang login (dibatasi RLS).
+export async function fetchFavoriteIds(): Promise<string[]> {
   const { data, error } = await supabase
     .from("favorites")
-    .select("*")
+    .select("listing_id")
+    .not("listing_id", "is", null)
     .order("created_at", { ascending: false });
-  if (error) {
-    console.error("[supabase]", error);
-    throw new Error(`Gagal memuat favorit: ${error.message}`);
-  }
-  return (data ?? []) as FavoriteRow[];
+  if (error) throw toFriendlyError("Gagal memuat favorit", error);
+  return data.map((row) => row.listing_id as string);
 }
 
-export async function addFavorite(input: FavoriteInsert): Promise<FavoriteRow> {
-  const { data, error } = await supabase
-    .from("favorites")
-    .insert(input)
-    .select()
-    .single();
-  if (error) {
-    console.error("[supabase]", error);
-    throw new Error(`Gagal menambah favorit: ${error.message}`);
-  }
-  return data as FavoriteRow;
+export async function addFavorite(listingId: string): Promise<void> {
+  const { error } = await supabase.from("favorites").insert({ listing_id: listingId });
+  if (error && error.code !== "23505") throw toFriendlyError("Gagal menambah favorit", error);
 }
 
-export async function removeFavorite(productId: string): Promise<void> {
-  const { error } = await supabase
-    .from("favorites")
-    .delete()
-    .eq("product_id", productId);
-  if (error) {
-    console.error("[supabase]", error);
-    throw new Error(`Gagal menghapus favorit: ${error.message}`);
-  }
+export async function removeFavorite(listingId: string): Promise<void> {
+  const { error } = await supabase.from("favorites").delete().eq("listing_id", listingId);
+  if (error) throw toFriendlyError("Gagal menghapus favorit", error);
 }

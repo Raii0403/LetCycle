@@ -10,13 +10,15 @@
  */
 
 // 1.1 IMPORT SECTION
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
 import { colors } from "@/constants/colors";
 import { useCameraCapture } from "@/hooks/useCameraCapture";
 import { openAppSettings } from "@/utils/settings";
 import { Ionicons } from "@expo/vector-icons";
 import { CameraView } from "expo-camera";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // 1.2 EXPORT DEFAULT FUNCTION
@@ -27,7 +29,7 @@ export default function CameraScreen() {
 
   function close() {
     if (router.canGoBack()) router.back();
-    else router.replace("/account");
+    else router.replace("/edit-profile");
   }
 
   // 2.2 FUNCTION
@@ -54,7 +56,7 @@ export default function CameraScreen() {
   if (!permission) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.green} />
+        <ActivityIndicator size="large" color={colors.teal} />
       </View>
     );
   }
@@ -63,23 +65,18 @@ export default function CameraScreen() {
     const mustOpenSettings = !permission.canAskAgain && Platform.OS !== "web";
     return (
       <View style={styles.center}>
-        <Ionicons name="camera-outline" size={48} color={colors.green} />
-        <Text style={styles.explain}>
+        <Ionicons name="camera-outline" size={48} color={colors.teal} />
+        <AppText style={styles.explain}>
           {mustOpenSettings
             ? "Akses kamera sebelumnya ditolak. Aktifkan lewat Pengaturan."
             : "LetCycle memakai kamera untuk mengambil foto profilmu."}
-        </Text>
-        {error ? <Text style={styles.explain}>{error}</Text> : null}
-        <Pressable
-          accessibilityRole="button"
-          style={styles.button}
+        </AppText>
+        {error ? <AppText style={styles.explain}>{error}</AppText> : null}
+        <Button
+          label={mustOpenSettings ? "Buka Pengaturan" : "Izinkan kamera"}
           onPress={() => void (mustOpenSettings ? openAppSettings() : askPermission())}
-        >
-          <Text style={styles.buttonText}>{mustOpenSettings ? "Buka Pengaturan" : "Izinkan Kamera"}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={close}>
-          <Text style={styles.link}>Kembali</Text>
-        </Pressable>
+        />
+        <Button kind="outline" label="Kembali" onPress={close} />
       </View>
     );
   }
@@ -89,28 +86,21 @@ export default function CameraScreen() {
       <View style={styles.container}>
         <Image source={{ uri: photo.uri }} style={styles.preview} resizeMode="cover" />
         <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+          {error ? <AppText accessibilityRole="alert" color={colors.white} style={styles.errorText}>{error}</AppText> : null}
           <View style={styles.row}>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.button, styles.flex, styles.light]}
+            <Button
+              kind="white"
+              label="Ulangi"
+              style={styles.flex}
               disabled={isSaving}
               onPress={retake}
-            >
-              <Text style={[styles.buttonText, styles.lightText]}>Ulangi</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.button, styles.flex]}
-              disabled={isSaving}
+            />
+            <Button
+              label="Gunakan foto"
+              style={styles.flex}
+              loading={isSaving}
               onPress={() => void confirmPhoto()}
-            >
-              {isSaving ? (
-                <ActivityIndicator color={colors.white} />
-              ) : (
-                <Text style={styles.buttonText}>Gunakan Foto</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </View>
       </View>
@@ -137,7 +127,7 @@ export default function CameraScreen() {
         <Ionicons name="close" size={24} color={colors.white} />
       </Pressable>
       <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+        {error ? <AppText accessibilityRole="alert" color={colors.white} style={styles.errorText}>{error}</AppText> : null}
         <View style={styles.controls}>
           <View style={styles.side} />
           <Pressable
@@ -170,25 +160,12 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000" },
   camera: { flex: 1 },
   preview: { flex: 1 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, padding: 24, backgroundColor: colors.paleMint },
-  explain: { color: colors.ink, textAlign: "center", maxWidth: 320 },
-  link: { color: colors.green, fontWeight: "800" },
-  button: {
-    minHeight: 48,
-    minWidth: 160,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: colors.green,
-  },
-  buttonText: { color: colors.white, fontWeight: "800" },
-  light: { backgroundColor: colors.white },
-  lightText: { color: colors.forest },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, padding: 24, backgroundColor: colors.background },
+  explain: { textAlign: "center", maxWidth: 320 },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: "row", gap: 12, alignSelf: "stretch" },
   panel: { position: "absolute", left: 0, right: 0, bottom: 0, gap: 12, alignItems: "center", paddingTop: 16, paddingHorizontal: 20, backgroundColor: "rgba(0,0,0,0.4)" },
-  errorText: { color: colors.white, backgroundColor: "#C0392B", paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
+  errorText: { backgroundColor: colors.danger, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
   controls: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   side: { width: 52, alignItems: "center" },
   iconButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" },

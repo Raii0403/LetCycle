@@ -47,14 +47,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Izinkan $(PRODUCT_NAME) memakai kamera untuk mengambil foto profil.",
+          "cameraPermission": "Izinkan $(PRODUCT_NAME) memakai kamera untuk mengambil foto profil, barang, dan setoran.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Izinkan $(PRODUCT_NAME) membuka galeri untuk memilih foto profil.",
+          "photosPermission": "Izinkan $(PRODUCT_NAME) membuka galeri untuk memilih foto profil, barang, dan setoran.",
           "microphonePermission": false
         }
       ],
@@ -67,7 +67,7 @@
       [
         "expo-notifications",
         {
-          "color": "#1B4D2B"
+          "color": "#174A4A"
         }
       ],
       [

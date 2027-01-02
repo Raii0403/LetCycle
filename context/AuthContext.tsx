@@ -1,7 +1,8 @@
 import { supabase } from "@/lib/supabase";
-import { clearProductCache } from "@/services/productService";
 import { fetchProfile } from "@/services/profileService";
+import { registerPushToken, removePushToken } from "@/services/pushService";
 import type { AuthContextType, ProfileRow } from "@/types/auth";
+import { getMessage } from "@/utils/errors";
 import type { Session, User } from "@supabase/supabase-js";
 import {
   createContext,
@@ -20,7 +21,7 @@ async function readProfile(userId: string): Promise<ProfileResult> {
   try {
     return { profile: await fetchProfile(userId), error: null };
   } catch (e) {
-    return { profile: null, error: e instanceof Error ? e.message : "Gagal memuat profil." };
+    return { profile: null, error: getMessage(e) };
   }
 }
 
@@ -58,33 +59,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  // 3. Setiap akun berganti: muat role akun baru, lalu bersihkan data akun lama.
+  // 3. Setiap akun berganti: muat profil dan simpan token push, lalu bersihkan data akun lama.
   useEffect(() => {
     if (!userId) return;
     let active = true;
     void readProfile(userId).then((next) => {
       if (active) setResult(next);
     });
+    void registerPushToken();
     return () => {
       active = false;
       setResult(null);
-      clearProductCache();
     };
   }, [userId]);
 
+  // Muat ulang tanpa mengosongkan profil lama, supaya layar tidak berkedip.
   const reloadProfile = useCallback(async () => {
     if (!userId) return;
-    setResult(null);
     setResult(await readProfile(userId));
   }, [userId]);
 
+  // Token push dihapus dulu selagi masih login, supaya HP ini tidak lagi menerima notifikasi akun itu.
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await removePushToken();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      void registerPushToken(); // batal keluar: simpan lagi tokennya
+      throw new Error("Gagal keluar. Periksa internetmu lalu coba lagi.");
+    }
   };
 
   // Tanpa profil (gagal dimuat atau belum ada) pengguna dianggap user biasa.
-  const profile = result?.profile ?? null;
-  const role = profile?.role ?? "user";
+  const profile = result?.profile?.id === userId ? result.profile : null;
   const username =
     profile?.username ??
     (user?.user_metadata?.username as string | undefined) ??
@@ -96,9 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         user,
         isLoading,
+        profile,
         username,
-        role,
-        isAdmin: profile?.id === userId && role === "admin",
+        isAdmin: profile?.role === "admin",
         profileLoading: userId !== null && result === null,
         profileError: result?.error ?? null,
         reloadProfile,

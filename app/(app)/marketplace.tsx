@@ -1,246 +1,48 @@
 // Muhammad Iqbal Habibi 202410370110231
 
-import { AddProductModal } from "@/components/AddProductModal";
+import { Basket } from "@/components/art/Goods";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Loading } from "@/components/Loading";
+import { ProductCard } from "@/components/shop/ProductCard";
+import { AppText } from "@/components/ui/AppText";
+import { ChipRow } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { CartButton } from "@/components/ui/RoundButton";
+import { Screen } from "@/components/ui/Screen";
 import { colors } from "@/constants/colors";
-import { useAuth } from "@/context/AuthContext";
-import { formatRupiah, type Product } from "@/data/marketplace";
-import {
-  addFavorite,
-  fetchFavorites,
-  removeFavorite,
-} from "@/services/favoriteService";
-import {
-  categoryLabels,
-  getProducts,
-  removeProduct,
-} from "@/services/productService";
+import { LISTING_CATEGORIES } from "@/constants/listing";
+import { useShop } from "@/context/ShopContext";
+import { useLoad } from "@/hooks/useLoad";
+import { fetchListings } from "@/services/listingService";
+import { commonStyles } from "@/styles/common";
 import { marketplaceStyles as styles } from "@/styles/marketplace";
-import { confirmAction } from "@/utils/confirm";
-import { Ionicons } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
-  useEffect,
-  useMemo,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
-import {
-  Alert,
   FlatList,
-  Image,
   Pressable,
   RefreshControl,
-  ScrollView,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
 
-// Memuat barang dan memperbarui tampilan sesuai hasil permintaan API.
-async function loadProducts(
-  setProducts: Dispatch<SetStateAction<Product[]>>,
-  setLoading: Dispatch<SetStateAction<boolean>>,
-  setError: Dispatch<SetStateAction<string | null>>,
-  forceRefresh = false,
-) {
-  setLoading(true);
-  setError(null);
-  try {
-    const data = await getProducts(forceRefresh);
-    setProducts(data);
-  } catch (error) {
-    if (typeof error === "string") {
-      setError(error);
-    } else if (error instanceof Error) {
-      setError(error.message);
-    } else {
-      setError("Gagal memuat barang.");
-    }
-  } finally {
-    setLoading(false);
-  }
-}
+const FILTERS = ["Semua", ...LISTING_CATEGORIES, "Favorit"];
 
-// Memuat id barang favorit milik user dari Supabase.
-async function loadFavorites(
-  setFavoriteIds: Dispatch<SetStateAction<Set<string>>>,
-) {
-  try {
-    const rows = await fetchFavorites();
-    setFavoriteIds(new Set(rows.map((r) => r.product_id)));
-  } catch (e) {
-    Alert.alert("Favorit", e instanceof Error ? e.message : "Gagal memuat favorit.");
-  }
-}
-
-function ProductCard({
-  item,
-  isFavorite,
-  canDelete,
-  onOpen,
-  onToggleFavorite,
-  onDelete,
-}: {
-  item: Product;
-  isFavorite: boolean;
-  canDelete: boolean;
-  onOpen: (item: Product) => void;
-  onToggleFavorite: (item: Product) => void;
-  onDelete: (item: Product) => void;
-}) {
-  return (
-    <View style={styles.card}>
-      <View>
-        <Image
-          source={{ uri: item.thumbnail }}
-          style={styles.image}
-          resizeMode="contain"
-          accessibilityLabel={item.name}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={isFavorite ? "Hapus dari favorit" : "Tambah ke favorit"}
-          style={styles.favButton}
-          onPress={() => onToggleFavorite(item)}
-        >
-          <Ionicons
-            name={isFavorite ? "heart" : "heart-outline"}
-            size={18}
-            color={isFavorite ? "#D94B4B" : colors.muted}
-          />
-        </Pressable>
-        {canDelete ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Hapus ${item.name}`}
-            style={styles.deleteButton}
-            onPress={() => onDelete(item)}
-          >
-            <Ionicons name="trash-outline" size={16} color={colors.white} />
-          </Pressable>
-        ) : null}
-      </View>
-      <View style={styles.cardBody}>
-        <Text style={styles.conditionBadge}>{item.condition}</Text>
-        <Text style={styles.name} numberOfLines={2}>
-          {item.name}
-        </Text>
-        <Text style={styles.price}>{formatRupiah(item.price)}</Text>
-        <View style={styles.sellerRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{item.sellerName.charAt(0)}</Text>
-          </View>
-          <View style={styles.sellerInfo}>
-            <Text style={styles.sellerName} numberOfLines={1}>
-              {item.sellerName}
-            </Text>
-            <View style={styles.cityRow}>
-              <Ionicons name="location-outline" size={11} color={colors.muted} />
-              <Text style={styles.city} numberOfLines={1}>
-                {item.city}
-              </Text>
-            </View>
-          </View>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Lihat detail ${item.name}`}
-          style={styles.detailButton}
-          onPress={() => onOpen(item)}
-        >
-          <Ionicons name="eye-outline" size={15} color={colors.white} />
-          <Text style={styles.detailText}>Lihat Detail</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
+const loadListings = () => fetchListings();
 
 export default function MarketplaceScreen() {
-  const { width } = useWindowDimensions();
   const router = useRouter();
-  const { user, isAdmin } = useAuth();
-  // Jumlah kolom menyesuaikan lebar layar.
-  const columns = width >= 900 ? 3 : 2;
+  const { width } = useWindowDimensions();
+  const columns = width >= 700 ? 3 : 2; // jumlah kolom menyesuaikan lebar layar
+  const { myStore, favoriteIds, loading: shopLoading, reload: reloadShop } = useShop();
+  const { data, loading, error, refreshing, refresh, retry } = useLoad(loadListings);
 
   const [query, setQuery] = useState<string>("");
   const [keyword, setKeyword] = useState<string>("");
-  const [category, setCategory] = useState<string>("semua");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState<boolean>(false);
-  const [refreshing, setRefreshing] = useState<boolean>(false);
-  // product_id barang yang difavoritkan user (dari Supabase).
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
-
-  // Pull-to-refresh: muat ulang barang (API + jualan) dan favorit.
-  async function handleRefresh() {
-    setRefreshing(true);
-    try {
-      const data = await getProducts(true);
-      setProducts(data);
-      setError(null);
-      await loadFavorites(setFavoriteIds);
-    } catch (e) {
-      Alert.alert("Gagal memuat", e instanceof Error ? e.message : "Coba lagi.");
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
-  // Optimistic UI: ubah dulu, kembalikan jika Supabase gagal.
-  async function toggleFavorite(item: Product) {
-    const wasFav = favoriteIds.has(item.id);
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      if (wasFav) next.delete(item.id);
-      else next.add(item.id);
-      return next;
-    });
-    try {
-      if (wasFav) await removeFavorite(item.id);
-      else
-        await addFavorite({
-          product_id: item.id,
-          name: item.name,
-          price: item.price,
-          thumbnail: item.thumbnail,
-        });
-    } catch (e) {
-      setFavoriteIds((prev) => {
-        const next = new Set(prev);
-        if (wasFav) next.add(item.id);
-        else next.delete(item.id);
-        return next;
-      });
-      Alert.alert("Favorit", e instanceof Error ? e.message : "Gagal mengubah favorit.");
-    }
-  }
-
-  // Hanya jualan pengguna (punya ownerId) yang bisa dihapus: oleh pemiliknya atau admin.
-  function canDelete(item: Product) {
-    return item.ownerId !== undefined && (item.ownerId === user?.id || isAdmin);
-  }
-
-  function openDetail(item: Product) {
-    router.push({ pathname: "/product/[id]", params: { id: item.id } });
-  }
-
-  function confirmDelete(item: Product) {
-    confirmAction("Hapus jualan", `Hapus "${item.name}" dari Marketplace?`, "Hapus", async () => {
-      try {
-        await removeProduct(item.id);
-        setProducts((prev) => prev.filter((p) => p.id !== item.id));
-      } catch (e) {
-        Alert.alert("Gagal", e instanceof Error ? e.message : "Gagal menghapus.");
-      }
-    });
-  }
+  const [category, setCategory] = useState<string>("Semua");
+  const [cheapest, setCheapest] = useState<boolean>(false); // false = terbaru
 
   // Dijalankan setiap kali query berubah: tunggu 300 ms setelah user berhenti
   // mengetik, baru simpan sebagai keyword (debounce)
@@ -253,123 +55,132 @@ export default function MarketplaceScreen() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    void loadProducts(setProducts, setLoading, setError);
-    void loadFavorites(setFavoriteIds);
-  }, []);
+  // Hasil dihitung ulang ketika data, kata kunci, kategori, favorit, atau urutan berubah.
+  const results = useMemo(() => {
+    const filtered = (data ?? []).filter(
+      (item) =>
+        (category === "Semua" ||
+          (category === "Favorit" ? favoriteIds.includes(item.id) : item.category === category)) &&
+        item.name.toLowerCase().includes(keyword),
+    );
+    // Dari Supabase sudah urut terbaru, jadi hanya urutan termurah yang perlu disusun.
+    return cheapest ? filtered.sort((a, b) => a.price - b.price) : filtered;
+  }, [data, keyword, category, favoriteIds, cheapest]);
 
-  // Hasil filter dihitung ulang ketika data, keyword, atau kategori berubah.
-  const results = useMemo(
-    () =>
-      products.filter(
-        (item) =>
-          (category === "semua" ||
-            (category === "favorit"
-              ? favoriteIds.has(item.id)
-              : item.category === category)) &&
-          item.name.toLowerCase().includes(keyword),
-      ),
-    [products, keyword, category, favoriteIds],
-  );
-
-  const categories = ["semua", "favorit", ...Object.keys(categoryLabels)];
-
-  return (
-    <View style={styles.container}>
-      <View style={styles.topRow}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={18} color={colors.muted} />
-          <TextInput
-            placeholder="Cari barang daur ulang..."
-            placeholderTextColor={colors.muted}
-            value={query}
-            onChangeText={setQuery}
-            style={styles.input}
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Jual barang"
-          style={styles.sellButton}
-          onPress={() => setShowForm(true)}
-        >
-          <Ionicons name="add" size={20} color={colors.white} />
-          <Text style={styles.sellText}>Jual</Text>
-        </Pressable>
+  const header = (
+    <View style={styles.header}>
+      <View style={commonStyles.spread}>
+        <AppText variant="h1" accessibilityRole="header">
+          Marketplace
+        </AppText>
+        <CartButton />
       </View>
 
-      <AddProductModal
-        visible={showForm}
-        onClose={() => setShowForm(false)}
-        onAdded={(product) => setProducts((prev) => [product, ...prev])}
-      />
+      <View style={styles.searchBox}>
+        <Feather name="search" size={20} color={colors.muted} />
+        <TextInput
+          accessibilityLabel="Cari barang"
+          placeholder="Cari barang"
+          placeholderTextColor={colors.muted}
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+          style={styles.searchInput}
+        />
+      </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
-        contentContainerStyle={styles.chipList}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={myStore ? "Buka toko saya" : "Buka toko"}
+        disabled={shopLoading}
+        style={styles.banner}
+        onPress={() => router.push(myStore ? "/my-store" : "/store-form")}
       >
-        {categories.map((key) => {
-          const active = category === key;
-          return (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              style={[styles.chip, active && styles.chipActive]}
-              onPress={() => setCategory(key)}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {key === "semua"
-                  ? "Semua"
-                  : key === "favorit"
-                    ? "Favorit"
-                    : categoryLabels[key]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        <View style={commonStyles.flex}>
+          <AppText variant="h3" color={colors.teal}>
+            {myStore ? "Kelola barang dan pesanan tokomu" : "Punya barang hasil daur ulang?"}
+          </AppText>
+          <AppText variant="strong" color={colors.teal}>
+            {myStore ? "Buka toko saya" : "Buka toko"}{" "}
+            <Feather name="chevron-right" size={15} color={colors.teal} />
+          </AppText>
+        </View>
+        <Basket size={110} />
+      </Pressable>
 
-      {loading ? (
-        <Loading message="Memuat barang..." />
-      ) : error ? (
-        <ErrorMessage
-          message={error}
-          onRetry={() => {
-            void loadProducts(setProducts, setLoading, setError);
-          }}
-        />
-      ) : (
-        <FlatList
-          key={columns}
-          data={results}
-          numColumns={columns}
-          keyExtractor={(item) => item.id}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={<Text style={styles.empty}>Tidak ada barang.</Text>}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void handleRefresh()}
-              tintColor={colors.forest}
-            />
-          }
-          renderItem={({ item }) => (
-            <ProductCard
-              item={item}
-              isFavorite={favoriteIds.has(item.id)}
-              canDelete={canDelete(item)}
-              onOpen={openDetail}
-              onToggleFavorite={(p) => void toggleFavorite(p)}
-              onDelete={confirmDelete}
-            />
-          )}
-        />
-      )}
+      <ChipRow options={FILTERS} value={category} onChange={setCategory} />
+
+      <View style={commonStyles.spread}>
+        <AppText variant="small" color={colors.muted}>
+          {results.length} barang
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ubah urutan"
+          style={[commonStyles.link, commonStyles.row, styles.sort]}
+          onPress={() => setCheapest((value) => !value)}
+        >
+          <Feather name="sliders" size={16} color={colors.teal} />
+          <AppText variant="label" color={colors.teal}>
+            {cheapest ? "Termurah" : "Terbaru"}
+          </AppText>
+        </Pressable>
+      </View>
     </View>
+  );
+
+  return (
+    <Screen scroll={false}>
+      <FlatList
+        key={columns}
+        data={loading || error ? [] : results}
+        numColumns={columns}
+        keyExtractor={(item) => item.id}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          loading ? (
+            <Loading message="Memuat barang..." />
+          ) : error ? (
+            <ErrorMessage message={error} onRetry={() => void retry()} />
+          ) : category === "Semua" && !keyword ? (
+            <EmptyState
+              icon="shopping-bag"
+              title="Belum ada barang"
+              message="Jadilah yang pertama menjual barang hasil daur ulang."
+              actionLabel={myStore ? "Tambah barang" : "Buka toko"}
+              onAction={() => router.push(myStore ? "/sell" : "/store-form")}
+            />
+          ) : (
+            <EmptyState
+              icon="search"
+              title="Tidak ada yang cocok"
+              message="Coba kata lain atau pilih kategori Semua."
+              actionLabel="Tampilkan semua"
+              onAction={() => {
+                setQuery("");
+                setCategory("Semua");
+              }}
+            />
+          )
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void Promise.all([refresh(), reloadShop()])}
+            tintColor={colors.teal}
+          />
+        }
+        renderItem={({ item }) => (
+          <ProductCard
+            listing={item}
+            caption={[item.condition, item.stores.city].filter(Boolean).join(", ")}
+          />
+        )}
+      />
+    </Screen>
   );
 }

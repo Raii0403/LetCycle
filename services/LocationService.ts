@@ -23,6 +23,11 @@ export class LocationService {
     }
   }
 
+  // Melihat izin tanpa memunculkan dialog.
+  getPermission(): Promise<Location.LocationPermissionResponse> {
+    return Location.getForegroundPermissionsAsync();
+  }
+
   async getCurrentPosition(): Promise<Location.LocationObject> {
     try {
       return await Location.getCurrentPositionAsync({

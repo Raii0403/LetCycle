@@ -11,9 +11,10 @@ Panduan ini dipakai untuk memahami kode, berlatih menjawab, dan mendemokan aplik
 5. [Modul 4: Supabase, login, dan CRUD](#5-modul-4-supabase-login-dan-crud)
 6. [Modul 5: Lokasi, kamera, dan file](#6-modul-5-lokasi-kamera-dan-file)
 7. [Modul 6: Notifikasi](#7-modul-6-notifikasi)
-8. [Autentikasi dan role](#8-autentikasi-dan-role)
-9. [Urutan demo 4 menit](#9-urutan-demo-4-menit)
-10. [Langkah uji notifikasi](#10-langkah-uji-notifikasi)
+8. [Alur toko dan pesanan](#8-alur-toko-dan-pesanan)
+9. [Setoran, role, dan cara menjadi admin](#9-setoran-role-dan-cara-menjadi-admin)
+10. [Urutan demo 5 menit](#10-urutan-demo-5-menit)
+11. [Langkah uji notifikasi](#11-langkah-uji-notifikasi)
 
 ## 1. Daftar fitur
 
@@ -21,19 +22,21 @@ Panduan ini dipakai untuk memahami kode, berlatih menjawab, dan mendemokan aplik
 |---|---|---|
 | Daftar dan masuk | Layar login | [app/(auth)/login.tsx](app/%28auth%29/login.tsx), [context/AuthContext.tsx](context/AuthContext.tsx) |
 | Navigasi 5 tab | Bagian bawah layar | [components/home/bottom-nav.tsx](components/home/bottom-nav.tsx), [app/_layout.tsx](app/_layout.tsx) |
-| Ringkasan saldo, poin, dan dampak | Beranda, bagian atas | [components/home/home-header.tsx](components/home/home-header.tsx) |
-| Lokasi kamu dan TPS terdekat | Beranda, kartu Lokasi Kamu | [components/location/LocationCard.tsx](components/location/LocationCard.tsx) |
-| Tiga setoran terakhir | Beranda, kartu Setoran Terakhir | [components/home/data-sections.tsx](components/home/data-sections.tsx) |
-| Daftar harga kategori | Beranda, kartu hijau | [components/home/data-sections.tsx](components/home/data-sections.tsx) |
-| Artikel Pilihan | Beranda, ketuk artikel untuk membaca | [components/home/home-sections.tsx](components/home/home-sections.tsx), [components/home/ArticleModal.tsx](components/home/ArticleModal.tsx) |
-| Peta, daftar TPS, dan rute | Tab Lokasi | [app/(app)/location.tsx](app/%28app%29/location.tsx) |
-| Cari, filter, favorit, dan jual barang | Tab Marketplace | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx), [components/AddProductModal.tsx](components/AddProductModal.tsx) |
-| Detail barang | Marketplace, tombol Lihat Detail | [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx) |
-| Catat, ubah, dan hapus setoran | Tab Setoran | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx), [components/home/data-sections.tsx](components/home/data-sections.tsx) |
-| Profil, role, dan foto profil | Tab Akun | [app/(app)/account.tsx](app/%28app%29/account.tsx), [app/camera.tsx](app/camera.tsx) |
-| Notifikasi lokal dan terjadwal | Akun > Notifikasi, atau ikon lonceng di Beranda | [app/(app)/local.tsx](app/%28app%29/local.tsx) |
-| Token push | Akun > Token Push | [app/(app)/push.tsx](app/%28app%29/push.tsx) |
-| Panel Admin | Akun > Panel Admin (khusus admin) | [app/(app)/admin.tsx](app/%28app%29/admin.tsx) |
+| Total kg, nilai, setoran menunggu, barang terbaru, berita | Beranda | [app/(app)/index.tsx](app/%28app%29/index.tsx), [components/home/HomeHero.tsx](components/home/HomeHero.tsx), [components/home/NewsSection.tsx](components/home/NewsSection.tsx) |
+| Peta, tempat setor terdekat, rute, Setor di sini | Tab Lokasi | [app/(app)/location.tsx](app/%28app%29/location.tsx) |
+| Cari, filter, urutan, dan favorit | Tab Marketplace | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx), [components/shop/ProductCard.tsx](components/shop/ProductCard.tsx) |
+| Detail barang dan halaman toko | Ketuk barang, lalu ketuk nama tokonya | [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx), [app/(app)/store/\[id\].tsx](app/%28app%29/store/%5Bid%5D.tsx) |
+| Keranjang dan checkout | Ikon keranjang, atau Beli sekarang | [app/(app)/cart.tsx](app/%28app%29/cart.tsx), [app/(app)/checkout.tsx](app/%28app%29/checkout.tsx) |
+| Pesanan saya dan kode ambil | Akun > Pesanan saya | [app/(app)/orders.tsx](app/%28app%29/orders.tsx), [app/(app)/order/\[id\].tsx](app/%28app%29/order/%5Bid%5D.tsx) |
+| Buka toko dan atur toko | Akun > Toko saya, atau ajakan di Marketplace | [app/(app)/store-form.tsx](app/%28app%29/store-form.tsx) |
+| Toko saya: barang dan pesanan masuk | Akun > Toko saya | [app/(app)/my-store.tsx](app/%28app%29/my-store.tsx), [components/shop/StoreOrderCard.tsx](components/shop/StoreOrderCard.tsx) |
+| Jual dan ubah barang | Toko saya > Tambah barang | [app/(app)/sell.tsx](app/%28app%29/sell.tsx) |
+| Catat, ubah, dan batalkan setoran | Tab Setoran | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx), [app/(app)/deposit-form.tsx](app/%28app%29/deposit-form.tsx) |
+| Level dari poin | Tab Akun | [app/(app)/account.tsx](app/%28app%29/account.tsx), [constants/levels.ts](constants/levels.ts) |
+| Ubah profil, foto profil, kata sandi | Tab Akun | [app/(app)/edit-profile.tsx](app/%28app%29/edit-profile.tsx), [app/camera.tsx](app/camera.tsx), [app/(app)/password.tsx](app/%28app%29/password.tsx) |
+| Pengingat setor harian | Akun > Pengingat setor | [app/(app)/reminder.tsx](app/%28app%29/reminder.tsx) |
+| Panel admin: Setoran, Kategori, Tempat, Berita, Uji | Akun > Panel admin (khusus admin) | [app/(app)/admin.tsx](app/%28app%29/admin.tsx), [components/admin/DepositsPanel.tsx](components/admin/DepositsPanel.tsx) |
+| Notifikasi lokal dan token push | Panel admin > Uji | [app/(app)/local.tsx](app/%28app%29/local.tsx), [app/(app)/push.tsx](app/%28app%29/push.tsx) |
 
 ## 2. Modul 1: TypeScript, komponen, dan styling
 
@@ -41,34 +44,36 @@ Panduan ini dipakai untuk memahami kode, berlatih menjawab, dan mendemokan aplik
 
 | Syarat | File | Fungsi dan baris | Penjelasan |
 |---|---|---|---|
-| Fungsi buatan sendiri | [utils/format.ts](utils/format.ts#L9) | `formatKg()` baris 9 | Mengubah angka 1.5 menjadi teks "1,5 kg". |
+| Fungsi buatan sendiri | [utils/format.ts](utils/format.ts#L17) | `formatRupiah()` baris 17 | Mengubah 85000 menjadi "Rp85.000". |
 | Fungsi buatan sendiri | [utils/distance.ts](utils/distance.ts#L15) | `haversineKm()` baris 15 | Menghitung jarak garis lurus dua titik di bumi. |
-| Loop `map` | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L33) | `summary.map()` baris 33 | Satu kotak ringkasan dibuat untuk tiap isi array. |
-| Loop `FlatList` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L345) | `FlatList` baris 345 | Hanya menggambar barang yang terlihat, cocok untuk daftar panjang. |
-| Loop `for...of` | [components/FormModal.tsx](components/FormModal.tsx#L54) | `check()` baris 54 | Memeriksa isian satu per satu, berhenti di kesalahan pertama. |
-| Loop `for` | [lib/supabase.ts](lib/supabase.ts#L46) | `setItem()` baris 46 | Menyimpan sesi per potongan memakai nomor urut i. |
-| `interface` | [types/location.ts](types/location.ts#L12) | `TpsLocation` baris 12 | Bentuk data satu TPS. Mewarisi latitude dan longitude dari Coordinate. |
-| `type` | [types/location.ts](types/location.ts#L24) | `LocationStatus` baris 24 | Hanya boleh salah satu dari empat teks itu. |
-| Array of object | [constants/tpsLocations.ts](constants/tpsLocations.ts#L12) | `tpsLocations` baris 12 | Tujuh TPS contoh, tiap isinya berupa object. |
-| Inline style | [app/(app)/local.tsx](app/%28app%29/local.tsx#L103) | `style={{ flex: 1 }}` baris 103 | Ditulis langsung di komponen, untuk gaya kecil yang dipakai sekali. |
-| Inline style | [app/_layout.tsx](app/_layout.tsx#L38) | `layar memuat` baris 38 | Latar dan posisi tengah saat sesi diperiksa. |
-| Inline style dinamis | [components/home/data-sections.tsx](components/home/data-sections.tsx#L297) | `{ backgroundColor: c.color }` baris 297 | Warnanya berasal dari database, jadi tidak bisa ditulis tetap. |
-| Internal style | [components/home/bottom-nav.tsx](components/home/bottom-nav.tsx#L61) | `StyleSheet.create()` baris 61 | Gaya ditulis di bagian bawah file yang sama. |
+| Array of object | [constants/levels.ts](constants/levels.ts#L2) | `levels` baris 2 | Empat level, tiap isinya punya nama dan batas poin. |
+| Loop `for` | [constants/levels.ts](constants/levels.ts#L12) | `getLevelIndex()` baris 12 | Mencari level tertinggi yang poinnya sudah cukup. |
+| Loop `for` | [utils/format.ts](utils/format.ts#L68) | `getPickupDays()` baris 68 | Membuat tiga pilihan tanggal ambil. |
+| Loop `for...of` | [app/(app)/cart.tsx](app/%28app%29/cart.tsx#L28) | `groupByStore()` baris 28 | Mengelompokkan isi keranjang per toko. |
+| Loop `for...of` | [components/FormModal.tsx](components/FormModal.tsx#L52) | `check()` baris 52 | Memeriksa isian satu per satu, berhenti di kesalahan pertama. |
+| Loop `map` | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L100) | `shown.map()` baris 100 | Satu kartu dibuat untuk tiap setoran. |
+| Loop `FlatList` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L134) | `FlatList` baris 134 | Hanya menggambar barang yang terlihat, cocok untuk daftar panjang. |
+| `interface` | [types/home.ts](types/home.ts#L23) | `DepositRow` baris 23 | Bentuk satu baris setoran dari Supabase. |
+| `type` | [types/location.ts](types/location.ts#L19) | `LocationStatus` baris 19 | Hanya boleh salah satu dari teks yang ditulis. |
+| Inline style | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L71) | `style={{ ... }}` baris 71 | Ditulis langsung di komponen, untuk gaya kecil yang dipakai sekali. |
+| Inline style | [app/_layout.tsx](app/_layout.tsx#L46) | `layar memuat` baris 46 | Posisi tengah saat sesi diperiksa. |
+| Internal style | [components/home/bottom-nav.tsx](components/home/bottom-nav.tsx#L70) | `StyleSheet.create()` baris 70 | Gaya ditulis di bagian bawah file yang sama. |
+| Internal style | [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L142) | `StyleSheet.create()` baris 142 | Gaya yang hanya dipakai layar login. |
 | External style | [styles/common.ts](styles/common.ts#L5) | `commonStyles` baris 5 | Gaya bersama di file terpisah, lalu diimpor banyak layar. |
-| Memakai external style | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L6) | `import depositStyles` baris 6 | Layar Setoran mengambil gaya dari folder styles. |
+| External style | [styles/marketplace.ts](styles/marketplace.ts#L6) | `marketplaceStyles` baris 6 | Gaya layar Marketplace di file sendiri. |
 
 **Cara mendemokan**
 
-1. Buka tab Setoran, lalu tunjukkan `summary.map()` yang membuat tiga kotak ringkasan.
-2. Buka tab Marketplace dan gulir daftarnya (`FlatList`).
-3. Ketuk Catat Setoran, kosongkan berat, lalu Simpan. Pesan kesalahan berasal dari `for...of` di `FormModal`.
-4. Buka `styles/common.ts` (external), bagian bawah `bottom-nav.tsx` (internal), dan `local.tsx` (inline).
+1. Buka tab Akun. Level dihitung dari poin memakai loop `for` di `getLevelIndex()`.
+2. Buka keranjang berisi barang dari dua toko. Pengelompokannya dibuat `for...of` di `groupByStore()`.
+3. Buka tab Marketplace dan gulir daftarnya (`FlatList`).
+4. Tunjukkan `styles/marketplace.ts` (external), bagian bawah `bottom-nav.tsx` (internal), dan `deposits.tsx` (inline).
 
 ### Pertanyaan yang mungkin diajukan
 
 **1. Apa beda `type` dan `interface`?**
 
-Keduanya menjelaskan bentuk data. `interface` cocok untuk object dan bisa diwariskan dengan `extends`, contohnya `TpsLocation extends Coordinate`. `type` juga bisa membuat gabungan pilihan, contohnya `LocationStatus` yang hanya boleh "loading", "ready", "denied", atau "error".
+Keduanya menjelaskan bentuk data. `interface` cocok untuk object dan bisa diwariskan dengan `extends`. `type` juga bisa membuat gabungan pilihan, contohnya `LocationStatus` yang hanya boleh berisi beberapa teks tertentu.
 
 **2. Apa beda inline, internal, dan external style?**
 
@@ -76,7 +81,7 @@ Inline ditulis di dalam komponen (`style={{ ... }}`). Internal memakai `StyleShe
 
 **3. Kapan memakai `map` dan kapan `FlatList`?**
 
-`map` menggambar semua isi sekaligus, cocok untuk daftar pendek seperti tiga kotak ringkasan. `FlatList` hanya menggambar yang terlihat di layar, jadi lebih ringan untuk daftar panjang seperti barang Marketplace.
+`map` menggambar semua isi sekaligus, cocok untuk daftar pendek. `FlatList` hanya menggambar yang terlihat di layar, jadi lebih ringan untuk daftar panjang seperti barang Marketplace.
 
 **4. Mengapa setiap item perlu `key`?**
 
@@ -88,34 +93,25 @@ React memakai `key` untuk mengenali item mana yang berubah, ditambah, atau dihap
 
 ### Latihan live code
 
-**Latihan 1.1: Menambah satu TPS ke array of object**
+**Latihan 1.1: Mengubah isi array of object**
 
-Di [constants/tpsLocations.ts](constants/tpsLocations.ts#L12) baris 12, cari:
+Di [constants/levels.ts](constants/levels.ts#L4) baris 4, cari:
 
 ```tsx
-export const tpsLocations: TpsLocation[] = [
+{ name: "Peduli", minPoints: 100 }
 ```
 
 Ganti menjadi:
 
 ```tsx
-export const tpsLocations: TpsLocation[] = [
-  {
-    id: "kampus",
-    name: "Bank Sampah Kampus",
-    address: "Jl. Raya Tlogomas 246",
-    latitude: -7.9213,
-    longitude: 112.5969,
-    wasteTypes: ["Plastik", "Kertas"],
-    hours: "08.00 - 15.00",
-  },
+{ name: "Peduli", minPoints: 50 }
 ```
 
-Hasil: tab Lokasi menampilkan satu TPS baru dan jumlahnya bertambah satu.
+Hasil: di tab Akun, batas level Peduli menjadi 50 dan sisa poinnya ikut berubah.
 
 **Latihan 1.2: Membuat fungsi sendiri untuk rata-rata berat**
 
-Di [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L10) baris 10, cari:
+Di [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L25) baris 25, cari:
 
 ```tsx
 export default function DepositsScreen() {
@@ -132,36 +128,40 @@ function averageKg(total: number, count: number): number {
 export default function DepositsScreen() {
 ```
 
-Di [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L17) baris 17, cari:
+Di [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L84) baris 84, cari:
 
 ```tsx
-    { label: "Nilai", value: `Rp ${formatNumber(totals.amount)}` },
+      <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
 ```
 
 Ganti menjadi:
 
 ```tsx
-    { label: "Nilai", value: `Rp ${formatNumber(totals.amount)}` },
-    { label: "Rata-rata", value: formatKg(averageKg(totals.kg, totals.count)) },
+      <AppText>
+        Rata-rata {formatKg(averageKg(totals.kg, deposits.filter((d) => d.status === "selesai").length))}
+      </AppText>
+      <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
 ```
 
-Hasil: tab Setoran punya kotak keempat berisi rata-rata berat. Tidak perlu mengubah tampilan karena kotaknya dibuat dengan `map`.
+Hasil: tab Setoran menampilkan rata-rata berat dari setoran yang selesai.
 
 **Latihan 1.3: Mengubah external style**
 
-Di [styles/deposits.ts](styles/deposits.ts#L14) baris 14, cari:
+Di [styles/marketplace.ts](styles/marketplace.ts#L30) baris 30, cari:
 
 ```tsx
-    backgroundColor: colors.mint,
+    overflow: "hidden",
+    backgroundColor: colors.accent,
 ```
 
 Ganti menjadi:
 
 ```tsx
-    backgroundColor: colors.gold,
+    overflow: "hidden",
+    backgroundColor: colors.yellow,
 ```
 
-Hasil: semua kotak ringkasan di tab Setoran menjadi kuning.
+Hasil: kotak ajakan di Marketplace menjadi kuning.
 
 ## 3. Modul 2: Hooks dan navigasi
 
@@ -169,35 +169,37 @@ Hasil: semua kotak ringkasan di tab Setoran menjadi kuning.
 
 | Syarat | File | Fungsi dan baris | Penjelasan |
 |---|---|---|---|
-| `useState` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L170) | `MarketplaceScreen()` baris 170 | Menyimpan teks pencarian. Layar digambar ulang saat nilainya berubah. |
-| `useEffect` dan cleanup | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L248) | `debounce pencarian` baris 248 | Menunggu 300 ms, lalu `clearTimeout` membatalkan timer lama. |
-| `useMemo` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L262) | `results` baris 262 | Filter dihitung ulang hanya jika data, kata kunci, kategori, atau favorit berubah. |
-| `useRef` | [app/(app)/location.tsx](app/%28app%29/location.tsx#L37) | `mapRef, scrollRef` baris 37 | Memegang peta dan ScrollView agar bisa digerakkan dari kode. |
-| `useContext` | [context/AuthContext.tsx](context/AuthContext.tsx#L113) | `useAuth()` baris 113 | Mengambil data login dari mana saja tanpa mengoper props. |
-| Provider | [app/_layout.tsx](app/_layout.tsx#L101) | `RootLayout()` baris 101 | Semua provider dipasang satu kali di sini. |
-| `Stack.Screen` | [app/_layout.tsx](app/_layout.tsx#L62) | `RootNavigator()` baris 62 | Mendaftarkan layar beserta judulnya. |
-| `router.replace` | [components/home/bottom-nav.tsx](components/home/bottom-nav.tsx#L24) | `openTab()` baris 24 | Berpindah tab tanpa menumpuk riwayat. |
-| `router.push` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L230) | `openDetail()` baris 230 | Menumpuk halaman detail di atas Marketplace. |
-| `router.back` dan `canGoBack` | [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx#L44) | `goBack()` baris 44 | Kembali jika ada riwayat. Jika tidak ada, buka Marketplace. |
-| Dynamic route | [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx#L13) | `useLocalSearchParams()` baris 13 | Nama file `[id].tsx` membuat /product/1 dan /product/2 memakai satu file. |
-| Route guard | [app/_layout.tsx](app/_layout.tsx#L25) | `useEffect di RootNavigator()` baris 25 | Pengguna yang belum login diarahkan ke layar login. |
+| `useState` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L42) | `MarketplaceScreen()` baris 42 | Menyimpan teks pencarian. Layar digambar ulang saat nilainya berubah. |
+| `useEffect` dan cleanup | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L50) | `debounce pencarian` baris 50 | Menunggu 300 ms, lalu `clearTimeout` membatalkan timer lama. |
+| `useMemo` | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L59) | `results` baris 59 | Filter dihitung ulang hanya jika data, kata kunci, kategori, favorit, atau urutan berubah. |
+| `useRef` | [app/(app)/location.tsx](app/%28app%29/location.tsx#L48) | `mapRef, scrollRef` baris 48 | Memegang peta dan ScrollView agar bisa digerakkan dari kode. |
+| `useRef` tanpa render | [hooks/useSubmit.ts](hooks/useSubmit.ts#L6) | `running` baris 6 | Mengunci tombol seketika supaya ketukan ganda tidak membuat dua pesanan. |
+| `useContext` | [context/AuthContext.tsx](context/AuthContext.tsx#L119) | `useAuth()` baris 119 | Mengambil data login dari mana saja tanpa mengoper props. |
+| Hook buatan sendiri | [hooks/useLoad.ts](hooks/useLoad.ts#L11) | `useLoad()` baris 11 | State memuat, gagal, dan coba lagi untuk semua layar daftar. |
+| Provider | [app/_layout.tsx](app/_layout.tsx#L105) | `RootLayout()` baris 105 | Semua provider dipasang satu kali di sini. |
+| `Stack.Screen` | [app/_layout.tsx](app/_layout.tsx#L65) | `RootNavigator()` baris 65 | Mendaftarkan layar beserta judulnya. |
+| `router.replace` | [components/home/bottom-nav.tsx](components/home/bottom-nav.tsx#L27) | `openTab()` baris 27 | Berpindah tab tanpa menumpuk riwayat. |
+| `router.push` | [components/shop/ProductCard.tsx](components/shop/ProductCard.tsx#L37) | `ProductCard()` baris 37 | Menumpuk halaman detail di atas Marketplace. |
+| `router.back` dan `canGoBack` | [components/ui/ScreenHeader.tsx](components/ui/ScreenHeader.tsx#L12) | `useGoBack()` baris 12 | Kembali jika ada riwayat. Jika tidak ada, buka layar cadangan. |
+| Dynamic route | [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx#L30) | `useLocalSearchParams()` baris 30 | Nama file `[id].tsx` membuat semua barang memakai satu file. |
+| Route guard | [app/_layout.tsx](app/_layout.tsx#L34) | `useEffect di RootNavigator()` baris 34 | Pengguna yang belum login diarahkan ke layar login. |
 
 **Cara mendemokan**
 
 1. Ketik di pencarian Marketplace. Hasil berubah sesaat setelah berhenti mengetik (debounce).
-2. Ketuk Lihat Detail (`push`), lalu tombol Kembali (`back`).
+2. Ketuk sebuah barang (`push`), lalu tombol Kembali (`back`).
 3. Pindah antar tab (`replace`). Tombol kembali di HP tidak menelusuri semua tab yang pernah dibuka.
-4. Di tab Lokasi, ketuk salah satu TPS. Peta bergerak dan layar naik ke atas lewat `useRef`.
+4. Di tab Lokasi, ketuk salah satu tempat lain. Peta bergerak dan layar naik ke atas lewat `useRef`.
 
 ### Pertanyaan yang mungkin diajukan
 
 **1. Apa beda `push` dan `replace`?**
 
-`push` menumpuk layar baru, jadi bisa kembali dengan `back`. `replace` mengganti layar sekarang, jadi layar lama tidak ada di riwayat. Detail barang memakai `push`, tab memakai `replace`.
+`push` menumpuk layar baru, jadi bisa kembali dengan `back`. `replace` mengganti layar sekarang, jadi layar lama tidak ada di riwayat. Detail barang memakai `push`, tab memakai `replace`. Setelah checkout juga memakai `replace`, supaya tombol kembali tidak membuka form yang sudah dikirim.
 
 **2. Mengapa perlu `canGoBack`?**
 
-Halaman detail bisa dibuka langsung lewat tautan, jadi belum tentu ada layar sebelumnya. Kalau tidak ada riwayat, `back()` tidak punya tujuan, sehingga kami memakai `replace("/marketplace")`.
+Halaman detail bisa dibuka langsung lewat tautan atau notifikasi, jadi belum tentu ada layar sebelumnya. Kalau tidak ada riwayat, `back()` tidak punya tujuan, sehingga kami memakai `replace` ke layar cadangan.
 
 **3. Apa fungsi cleanup pada `useEffect`?**
 
@@ -205,107 +207,111 @@ Cleanup adalah fungsi yang dikembalikan oleh effect. Ia berjalan sebelum effect 
 
 **4. Apa beda `useRef` dan `useState`?**
 
-Mengubah state membuat layar digambar ulang. Mengubah `ref.current` tidak. Ref cocok untuk memegang komponen seperti peta, state cocok untuk data yang tampil.
+Mengubah state membuat layar digambar ulang. Mengubah `ref.current` tidak, dan nilainya berubah saat itu juga. Karena itu `useSubmit` memakai ref untuk menolak ketukan kedua.
 
 **5. Mengapa memakai Context, bukan props?**
 
-Data login dan setoran dibutuhkan banyak layar. Dengan Context, tiap layar cukup memanggil `useAuth()` atau `useHomeData()` tanpa mengoper props lewat banyak komponen.
+Data login, setoran, dan keranjang dibutuhkan banyak layar. Dengan Context, tiap layar cukup memanggil `useAuth()`, `useHomeData()`, atau `useShop()`.
 
 ### Latihan live code
 
 **Latihan 2.1: Tombol tampil dan sembunyi dengan `useState`**
 
-Di [components/home/home-sections.tsx](components/home/home-sections.tsx#L160) baris 160, cari:
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L29) baris 29, cari:
 
 ```tsx
-export function TipCard() {
-  return (
+  const [status, setStatus] = useState("");
 ```
 
 Ganti menjadi:
 
 ```tsx
-export function TipCard() {
-  const [open, setOpen] = useState(true);
-  return (
+  const [status, setStatus] = useState("");
+  const [showHelp, setShowHelp] = useState(true);
 ```
 
-Di [components/home/home-sections.tsx](components/home/home-sections.tsx#L167) baris 167, cari:
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L51) baris 51, cari:
 
 ```tsx
-        <Text style={styles.tipTitle}>Tahukah Anda?</Text>
-        <Text style={styles.tipText}>{recyclingFact}</Text>
+      <AppText color={colors.muted}>Ketuk notifikasi untuk membuka layar tujuannya.</AppText>
 ```
 
 Ganti menjadi:
 
 ```tsx
-        <Text style={styles.tipTitle} onPress={() => setOpen((v) => !v)}>
-          Tahukah Anda? {open ? '(sembunyikan)' : '(tampilkan)'}
-        </Text>
-        {open ? <Text style={styles.tipText}>{recyclingFact}</Text> : null}
+      <Button
+        kind="outline"
+        label={showHelp ? "Sembunyikan bantuan" : "Tampilkan bantuan"}
+        onPress={() => setShowHelp((value) => !value)}
+      />
+      {showHelp ? <AppText color={colors.muted}>Ketuk notifikasi untuk membuka layar tujuannya.</AppText> : null}
 ```
 
-Hasil: mengetuk judul tips di bawah Beranda menyembunyikan atau menampilkan isinya.
+Hasil: di Panel admin > Uji > Notifikasi lokal, tombol baru menyembunyikan dan menampilkan kalimat bantuan.
 
 **Latihan 2.2: Jam berjalan dengan `useEffect` dan cleanup**
 
-Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L25) baris 25, cari:
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L24) baris 24, cari:
 
 ```tsx
-  const refresh = useCallback(async () => {
+import { useState } from "react";
 ```
 
 Ganti menjadi:
 
 ```tsx
+import { useEffect, useState } from "react";
+```
+
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L30) baris 30, cari:
+
+```tsx
+  const scheduled = data ?? [];
+```
+
+Ganti menjadi:
+
+```tsx
+  const scheduled = data ?? [];
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer); // cleanup: hentikan saat layar ditutup
   }, []);
-
-  const refresh = useCallback(async () => {
 ```
 
-Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L70) baris 70, cari:
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L50) baris 50, cari:
 
 ```tsx
-      <Text style={styles.title}>Notifikasi Lokal</Text>
+      <ScreenHeader title="Notifikasi lokal" fallback="/account" />
 ```
 
 Ganti menjadi:
 
 ```tsx
-      <Text style={styles.title}>Notifikasi Lokal</Text>
-      <Text style={styles.subtitle}>Sekarang {now.toLocaleTimeString()}</Text>
+      <ScreenHeader title="Notifikasi lokal" fallback="/account" />
+      <AppText>Sekarang {now.toLocaleTimeString()}</AppText>
 ```
 
-Hasil: layar Notifikasi menampilkan jam yang berubah setiap detik.
+Hasil: layar Notifikasi lokal menampilkan jam yang berubah setiap detik.
 
 **Latihan 2.3: Tombol baru yang membuka layar lain dengan `push`**
 
-Di [app/(app)/product/\[id\].tsx](app/%28app%29/product/%5Bid%5D.tsx#L85) baris 85, cari:
+Di [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L84) baris 84, cari:
 
 ```tsx
-      <Pressable accessibilityRole="button" style={commonStyles.button} onPress={goBack}>
+      <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
 ```
 
 Ganti menjadi:
 
 ```tsx
-      <Pressable
-        accessibilityRole="button"
-        style={commonStyles.button}
-        onPress={() => router.push("/location")}
-      >
-        <Text style={commonStyles.buttonText}>Lihat Lokasi Setor</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" style={commonStyles.button} onPress={goBack}>
+      <Button kind="outline" label="Lihat tempat setor" onPress={() => router.push("/location")} />
+      <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
 ```
 
-Hasil: detail barang punya tombol ke Lokasi. Karena memakai `push`, tombol kembali membawa ke detail barang lagi.
+Hasil: tab Setoran punya tombol ke Lokasi. Karena memakai `push`, tombol kembali di HP membawa ke Setoran lagi.
 
 ## 4. Modul 3: Asynchronous dan API
 
@@ -313,149 +319,99 @@ Hasil: detail barang punya tombol ke Lokasi. Karena memakai `push`, tombol kemba
 
 | Syarat | File | Fungsi dan baris | Penjelasan |
 |---|---|---|---|
-| `new Promise`, `resolve`, `reject` | [services/api.ts](services/api.ts#L6) | `fetchJson()` baris 6 | `resolve` untuk data yang berhasil, `reject` untuk kesalahan atau timeout. |
-| `fetch` dan `.then` | [services/api.ts](services/api.ts#L11) | `fetch(url)` baris 11 | Meminta data, memeriksa `response.ok`, lalu mengubahnya menjadi JSON. |
-| Promise sederhana | [utils/delay.ts](utils/delay.ts#L2) | `delay()` baris 2 | Promise yang selesai setelah sekian milidetik. |
-| `async/await` | [services/productService.ts](services/productService.ts#L100) | `getProducts()` baris 100 | Menunggu data API, lalu menggabungkannya dengan jualan pengguna. |
-| `Promise.all` | [services/productService.ts](services/productService.ts#L106) | `getProducts()` baris 106 | Mengambil penjual, barang, dan jualan secara bersamaan agar lebih cepat. |
-| `resolve` dan `reject` untuk validasi | [services/productService.ts](services/productService.ts#L34) | `addProduct()` baris 34 | Data salah ditolak dengan `reject`, data benar disimpan. |
-| Rantai `.then` | [services/articleService.ts](services/articleService.ts#L22) | `getArticles()` baris 22 | Ambil respons, ambil `posts`, lalu ubah menjadi Article. |
-| Interface data API | [types/article.ts](types/article.ts#L3) | `PostApi` baris 3 | Bentuk data mentah dari dummyjson. |
-| Interface data API | [types/product.ts](types/product.ts#L1) | `ProductApi` baris 1 | Bentuk barang mentah dari dummyjson. |
-| Interface data aplikasi | [data/marketplace.ts](data/marketplace.ts#L2) | `Product` baris 2 | Bentuk barang setelah diubah untuk aplikasi. |
-| Memuat, gagal, dan coba lagi | [components/home/home-sections.tsx](components/home/home-sections.tsx#L73) | `loadArticles()` baris 73 | `.then` mengisi data, `.catch` mengisi pesan, `.finally` mematikan tanda memuat. |
+| `new Promise`, `resolve`, `reject` | [services/api.ts](services/api.ts#L3) | `withTimeout()` baris 3 | `resolve` untuk data yang berhasil, `reject` untuk kesalahan atau server yang terlalu lambat. |
+| Rantai `.then`, `.catch`, `.finally` | [services/api.ts](services/api.ts#L9) | `withTimeout()` baris 9 | Meneruskan hasil, meneruskan kesalahan, lalu mematikan timer. |
+| `.then` dan `Promise.reject` | [services/newsService.ts](services/newsService.ts#L15) | `fetchNewsById()` baris 15 | Mencari satu berita. Ditolak jika beritanya sudah dihapus. |
+| `Promise.all` dengan `await` | [context/HomeDataContext.tsx](context/HomeDataContext.tsx#L53) | `fetchAll()` baris 53 | Tempat setor, kategori, dan setoran diminta bersamaan. |
+| `Promise.all` dengan `await` | [context/ShopContext.tsx](context/ShopContext.tsx#L38) | `readShop()` baris 38 | Toko, keranjang, dan favorit dibaca bersamaan. |
+| `async/await` | [services/orderService.ts](services/orderService.ts#L44) | `createOrder()` baris 44 | Menunggu jawaban Supabase, lalu mengembalikan id pesanan. |
+| `fetch` ke API | [services/pushService.ts](services/pushService.ts#L52) | `sendPush()` baris 52 | Mengirim JSON ke server push Expo, lalu memeriksa `response.ok`. |
+| Interface data API | [types/news.ts](types/news.ts#L2) | `News` baris 2 | Bentuk satu baris berita dari Supabase. |
+| Memuat, gagal, dan coba lagi | [hooks/useLoad.ts](hooks/useLoad.ts#L22) | `useLoad()` baris 22 | `.then` mengisi data, `.catch` mengisi pesan, `.finally` mematikan tanda memuat. |
 
 **Cara mendemokan**
 
-1. Buka Marketplace. Tulisan "Memuat barang..." tampil saat Promise belum selesai.
-2. Buka Beranda dan ketuk satu artikel. Isinya berasal dari API dummyjson.
-3. Matikan internet, lalu buka ulang aplikasi. Pesan gagal dan tombol Coba Lagi muncul. Nyalakan internet, lalu ketuk Coba Lagi.
+1. Buka Beranda. Tulisan "Memuat berita..." tampil saat Promise belum selesai.
+2. Ketuk salah satu berita. Isinya dari tabel `news` di Supabase, yang ditulis admin di Panel admin > Berita.
+3. Matikan internet, lalu buka ulang aplikasi. Pesan gagal dan tombol Coba lagi muncul. Nyalakan internet, lalu ketuk Coba lagi.
 
 ### Pertanyaan yang mungkin diajukan
 
 **1. Mengapa fungsi `async` mengembalikan Promise? Apa beda `return` dan `resolve`?**
 
-Fungsi `async` selalu dibungkus Promise. Nilai `return` menjadi hasil suksesnya. `resolve` dipakai kalau kita membuat Promise sendiri dengan `new Promise`, seperti di `fetchJson`.
+Fungsi `async` selalu dibungkus Promise. Nilai `return` menjadi hasil suksesnya. `resolve` dipakai kalau kita membuat Promise sendiri dengan `new Promise`, seperti di `withTimeout`.
 
 **2. Apa beda `.then` dan `await`?**
 
-Keduanya menunggu Promise. `.then` memakai rantai fungsi (`articleService`), `await` membuat kode terbaca berurutan (`productService`). Kesalahan ditangani `.catch` pada rantai, dan `try/catch` pada `await`.
+Keduanya menunggu Promise. `.then` memakai rantai fungsi (`newsService`), `await` membuat kode terbaca berurutan (`orderService`). Kesalahan ditangani `.catch` pada rantai, dan `try/catch` pada `await`.
 
-**3. Mengapa memakai `Promise.all`?**
+**3. `Promise.all` gagal kalau satu saja gagal. Apa akibatnya di aplikasi ini?**
 
-Tiga permintaan dijalankan bersamaan, jadi lama tunggunya sekitar permintaan yang paling lambat, bukan jumlah ketiganya. Kalau satu gagal, semuanya dianggap gagal dan masuk ke `catch`.
+Kalau kategori gagal dimuat, seluruh `Promise.all` di `HomeDataContext` ditolak dan layar menampilkan pesan gagal dengan tombol Coba lagi. Berita dimuat terpisah, jadi berita yang gagal tidak mengganggu data setoran.
 
-**4. Mengapa memeriksa `response.ok`?**
+**4. Kenapa perlu `withTimeout`?**
+
+Tanpa batas waktu, layar bisa menampilkan tanda memuat sangat lama saat sinyal buruk. Setelah 10 detik Promise ditolak, sehingga pengguna melihat pesan dan tombol Coba lagi.
+
+**5. Mengapa memeriksa `response.ok`?**
 
 `fetch` tidak menganggap status 404 atau 500 sebagai kesalahan. `response.ok` bernilai true hanya untuk status 200 sampai 299, jadi kita perlu melempar error sendiri.
 
-**5. Mengapa callback `useEffect` tidak boleh langsung `async`?**
+**6. Mengapa callback `useEffect` tidak boleh langsung `async`?**
 
-`useEffect` mengharapkan hasil berupa fungsi cleanup atau tidak ada. Fungsi `async` mengembalikan Promise. Jadi buat fungsi async terpisah lalu panggil di dalam effect.
+`useEffect` mengharapkan hasil berupa fungsi cleanup atau tidak ada. Fungsi `async` mengembalikan Promise. Jadi panggil fungsi async di dalam effect, atau pakai `.then`.
 
 ### Latihan live code
 
-**Latihan 3.1: Mengubah jumlah artikel dari API**
+**Latihan 3.1: Mengubah jumlah berita di Beranda**
 
-Di [services/articleService.ts](services/articleService.ts#L23) baris 23, cari:
+Di [components/home/NewsSection.tsx](components/home/NewsSection.tsx#L15) baris 15, cari:
 
 ```tsx
-posts?limit=10
+const FIRST = 3;
 ```
 
 Ganti menjadi:
 
 ```tsx
-posts?limit=5
+const FIRST = 5;
 ```
 
-Hasil: Artikel Pilihan hanya menampilkan 5 artikel.
+Hasil: Beranda langsung menampilkan lima berita sebelum tombol "Lihat semua berita".
 
-**Latihan 3.2: Mengambil data dari API baru**
+**Latihan 3.2: Mengurutkan berita menurut judul**
 
-Buat file baru `services/quoteService.ts`:
-
-```tsx
-import { fetchJson } from "@/services/api";
-
-interface QuoteApi {
-  id: number;
-  quote: string;
-  author: string;
-}
-
-// Mengambil satu kutipan acak.
-export async function getQuote(): Promise<string> {
-  const data = await fetchJson<QuoteApi>("https://dummyjson.com/quotes/random");
-  return `${data.quote} (${data.author})`;
-}
-```
-
-Di [components/home/home-sections.tsx](components/home/home-sections.tsx#L16) baris 16, cari:
+Di [services/newsService.ts](services/newsService.ts#L10) baris 10, cari:
 
 ```tsx
-import { getArticles } from '@/services/articleService';
+return withTimeout(newsService.getAll());
 ```
 
 Ganti menjadi:
 
 ```tsx
-import { getArticles } from '@/services/articleService';
-import { getQuote } from '@/services/quoteService';
+return withTimeout(newsService.getAll()).then((list) =>
+    list.sort((a, b) => a.title.localeCompare(b.title)),
+  );
 ```
 
-Di [components/home/home-sections.tsx](components/home/home-sections.tsx#L160) baris 160, cari:
-
-```tsx
-export function TipCard() {
-  return (
-```
-
-Ganti menjadi:
-
-```tsx
-export function TipCard() {
-  const [quote, setQuote] = useState('');
-
-  useEffect(() => {
-    getQuote()
-      .then(setQuote)
-      .catch(() => setQuote('Kutipan gagal dimuat.'));
-  }, []);
-
-  return (
-```
-
-Di [components/home/home-sections.tsx](components/home/home-sections.tsx#L168) baris 168, cari:
-
-```tsx
-        <Text style={styles.tipText}>{recyclingFact}</Text>
-```
-
-Ganti menjadi:
-
-```tsx
-        <Text style={styles.tipText}>{recyclingFact}</Text>
-        <Text style={styles.tipText}>{quote}</Text>
-```
-
-Hasil: kartu tips di bawah Beranda menampilkan satu kutipan dari API.
+Hasil: berita di Beranda dan Panel admin berurutan dari A ke Z.
 
 **Latihan 3.3: Membuat kondisi gagal untuk menunjukkan `reject`**
 
-Di [services/api.ts](services/api.ts#L4) baris 4, cari:
+Di [services/api.ts](services/api.ts#L2) baris 2, cari:
 
 ```tsx
-  timeoutMs = 5000,
+timeoutMs = 10000
 ```
 
 Ganti menjadi:
 
 ```tsx
-  timeoutMs = 1,
+timeoutMs = 1
 ```
 
-Hasil: artikel dan Marketplace menampilkan "Timeout, server terlalu lambat" dengan tombol Coba Lagi. Kembalikan ke 5000 setelah selesai.
+Hasil: Beranda menampilkan "Server terlalu lambat" dengan tombol Coba lagi. Kembalikan ke 10000 setelah selesai.
 
 ## 5. Modul 4: Supabase, login, dan CRUD
 
@@ -465,21 +421,23 @@ Hasil: artikel dan Marketplace menampilkan "Timeout, server terlalu lambat" deng
 |---|---|---|---|
 | Koneksi Supabase | [lib/supabase.ts](lib/supabase.ts#L72) | `createClient()` baris 72 | Satu koneksi dipakai seluruh aplikasi. Alamat dan kunci dibaca dari `.env`. |
 | SecureStore per potongan | [lib/supabase.ts](lib/supabase.ts#L30) | `nativeAdapter` baris 30 | Sesi dipecah 1800 karakter karena satu nilai SecureStore dibatasi sekitar 2048 byte. |
-| Memulihkan sesi | [context/AuthContext.tsx](context/AuthContext.tsx#L39) | `getSession()` baris 39 | Dibaca sekali saat aplikasi dibuka, jadi tidak perlu login ulang. |
-| Memantau sesi | [context/AuthContext.tsx](context/AuthContext.tsx#L51) | `onAuthStateChange()` baris 51 | Dipanggil saat login, logout, dan token diperbarui. |
-| Daftar dan masuk | [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L25) | `handleAuth()` baris 25 | Memeriksa isian, lalu memanggil `signUp` atau `signInWithPassword`. |
-| Guard | [app/_layout.tsx](app/_layout.tsx#L24) | `RootNavigator()` baris 24 | Belum login selalu dibawa ke layar login. |
-| CRUD umum | [services/crud.ts](services/crud.ts#L5) | `createCrudService()` baris 5 | Satu fungsi membuat getAll, getById, create, update, dan remove untuk sebuah tabel. |
-| Create dan Update | [components/home/data-sections.tsx](components/home/data-sections.tsx#L389) | `save() di DepositsSection` baris 389 | Ada baris lama berarti ubah, tidak ada berarti tambah. |
-| Delete | [components/home/data-sections.tsx](components/home/data-sections.tsx#L37) | `confirmRemove()` baris 37 | Minta konfirmasi, hapus, lalu muat ulang. |
-| Berbagi data | [context/HomeDataContext.tsx](context/HomeDataContext.tsx#L38) | `HomeDataProvider()` baris 38 | Kategori, tempat, dan setoran dimuat sekali untuk semua layar. |
-| Kosong saat logout | [context/HomeDataContext.tsx](context/HomeDataContext.tsx#L75) | `cleanup useEffect()` baris 75 | Data akun lama dihapus dari memori. |
+| Memulihkan sesi | [context/AuthContext.tsx](context/AuthContext.tsx#L40) | `getSession()` baris 40 | Dibaca sekali saat aplikasi dibuka, jadi tidak perlu login ulang. |
+| Memantau sesi | [context/AuthContext.tsx](context/AuthContext.tsx#L52) | `onAuthStateChange()` baris 52 | Dipanggil saat login, logout, dan token diperbarui. |
+| Daftar dan masuk | [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L34) | `handleAuth()` baris 34 | Memeriksa isian, lalu memanggil `signUp` atau `signInWithPassword`. |
+| Guard | [app/_layout.tsx](app/_layout.tsx#L33) | `RootNavigator()` baris 33 | Belum login selalu dibawa ke layar login. |
+| CRUD umum | [services/crud.ts](services/crud.ts#L6) | `createCrudService()` baris 6 | Satu fungsi membuat getAll, create, update, dan remove untuk sebuah tabel. |
+| Create dan Update | [app/(app)/deposit-form.tsx](app/%28app%29/deposit-form.tsx#L91) | `send()` baris 91 | Ada setoran lama berarti ubah, tidak ada berarti tambah. |
+| Delete | [app/(app)/deposits.tsx](app/%28app%29/deposits.tsx#L40) | `cancelDeposit()` baris 40 | Minta konfirmasi, hapus, lalu muat ulang. |
+| Baca dengan tabel terkait | [services/listingService.ts](services/listingService.ts#L6) | `fetchListings()` baris 6 | Data toko ikut terbaca bersama barangnya. |
+| Fungsi database (RPC) | [services/orderService.ts](services/orderService.ts#L49) | `createOrder()` baris 49 | Pesanan dibuat di database, bukan dengan menulis tabel langsung. |
+| Kosong saat logout | [context/HomeDataContext.tsx](context/HomeDataContext.tsx#L76) | `cleanup useEffect()` baris 76 | Data akun lama dihapus dari memori. |
 | RLS | [supabase/migrations/20270102000000_add_roles_and_policies.sql](supabase/migrations/20270102000000_add_roles_and_policies.sql#L155) | `deposits_select_admin` baris 155 | Aturan di database yang menentukan baris mana yang boleh dibaca. |
+| RLS | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L118) | `listings_update_own` baris 118 | Pemilik hanya bisa mengubah barang yang masih tersedia. |
 
 **Cara mendemokan**
 
 1. Login, tutup aplikasi dari recent apps, lalu buka lagi. Aplikasi langsung masuk ke Beranda.
-2. Di tab Setoran: catat, ubah, lalu hapus satu setoran.
+2. Di tab Setoran: catat, ubah, lalu batalkan satu setoran.
 3. Buka Supabase, Table Editor, tabel `deposits`. Tunjukkan baris yang baru dibuat.
 4. Tunjukkan kebijakan RLS di menu Authentication, Policies.
 
@@ -507,23 +465,21 @@ Kolomnya punya nilai bawaan `auth.uid()`, jadi database mengisinya dari token lo
 
 ### Latihan live code
 
-**Latihan 4.1: Password minimal 8 karakter**
+**Latihan 4.1: Kata sandi minimal 8 karakter**
 
-Di [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L35) baris 35, cari:
+Di [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L41) baris 41, cari:
 
 ```tsx
-    if (password.length < 6) {
-      Alert.alert("Password terlalu pendek", "Minimal 6 karakter.");
+if (password.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
 ```
 
 Ganti menjadi:
 
 ```tsx
-    if (password.length < 8) {
-      Alert.alert("Password terlalu pendek", "Minimal 8 karakter.");
+if (password.length < 8) throw new Error("Kata sandi minimal 8 karakter.");
 ```
 
-Di [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L119) baris 119, cari:
+Di [app/(auth)/login.tsx](app/%28auth%29/login.tsx#L113) baris 113, cari:
 
 ```tsx
 placeholder="Minimal 6 karakter"
@@ -535,55 +491,61 @@ Ganti menjadi:
 placeholder="Minimal 8 karakter"
 ```
 
-Hasil: password 7 karakter ditolak. Akun lama yang passwordnya 6 atau 7 karakter tidak bisa masuk, jadi kembalikan setelah latihan.
+Hasil: kata sandi 7 karakter ditolak. Akun lama yang kata sandinya 6 atau 7 karakter tidak bisa masuk, jadi kembalikan setelah latihan.
 
 **Latihan 4.2: Batas berat setoran 100 kg**
 
-Di [components/home/data-sections.tsx](components/home/data-sections.tsx#L437) baris 437, cari:
+Di [components/deposit/WeightStepper.tsx](components/deposit/WeightStepper.tsx#L9) baris 9, cari:
 
 ```tsx
-validate={(v) => (parseDecimal(v.weight) > 0 ? null : "Berat harus lebih dari 0.")}
+export const MAX_WEIGHT = 1000;
 ```
 
 Ganti menjadi:
 
 ```tsx
-validate={(v) => {
-            const weight = parseDecimal(v.weight);
-            if (weight <= 0) return "Berat harus lebih dari 0.";
-            if (weight > 100) return "Berat maksimal 100 kg.";
-            return null;
-          }}
+export const MAX_WEIGHT = 100;
 ```
 
-Hasil: mengisi 150 kg menampilkan "Berat maksimal 100 kg." dan data tidak tersimpan.
+Di [components/deposit/WeightStepper.tsx](components/deposit/WeightStepper.tsx#L15) baris 15, cari:
+
+```tsx
+"Berat paling banyak 1.000 kg."
+```
+
+Ganti menjadi:
+
+```tsx
+"Berat paling banyak 100 kg."
+```
+
+Hasil: mengisi 150 kg lalu Kirim setoran menampilkan "Berat paling banyak 100 kg." dan data tidak tersimpan.
 
 **Latihan 4.3: Menampilkan tanggal bergabung dari data login**
 
-Di [app/(app)/account.tsx](app/%28app%29/account.tsx#L21) baris 21, cari:
+Di [app/(app)/account.tsx](app/%28app%29/account.tsx#L31) baris 31, cari:
 
 ```tsx
-import { confirmAction } from "@/utils/confirm";
+import { formatClock, formatNumber } from "@/utils/format";
 ```
 
 Ganti menjadi:
 
 ```tsx
-import { confirmAction } from "@/utils/confirm";
-import { formatDate } from "@/utils/format";
+import { formatClock, formatDate, formatNumber } from "@/utils/format";
 ```
 
-Di [app/(app)/account.tsx](app/%28app%29/account.tsx#L103) baris 103, cari:
+Di [app/(app)/account.tsx](app/%28app%29/account.tsx#L137) baris 137, cari:
 
 ```tsx
-            <Text style={styles.email}>{user?.email}</Text>
+          <LevelRow points={totals.points} />
 ```
 
 Ganti menjadi:
 
 ```tsx
-            <Text style={styles.email}>{user?.email}</Text>
-            {user ? <Text style={commonStyles.note}>Bergabung {formatDate(user.created_at)}</Text> : null}
+          {user ? <AppText color={colors.white}>Bergabung {formatDate(user.created_at)}</AppText> : null}
+          <LevelRow points={totals.points} />
 ```
 
 Hasil: layar Akun menampilkan tanggal akun dibuat.
@@ -595,25 +557,26 @@ Hasil: layar Akun menampilkan tanggal akun dibuat.
 | Syarat | File | Fungsi dan baris | Penjelasan |
 |---|---|---|---|
 | Izin lokasi | [services/LocationService.ts](services/LocationService.ts#L18) | `requestPermission()` baris 18 | Menampilkan dialog izin lokasi dari sistem. |
-| Ambil posisi | [services/LocationService.ts](services/LocationService.ts#L26) | `getCurrentPosition()` baris 26 | Membaca latitude dan longitude dari GPS. |
-| Nama tempat | [services/LocationService.ts](services/LocationService.ts#L39) | `getPlaceName()` baris 39 | Mengubah koordinat menjadi nama daerah. |
-| Alur izin lokasi | [hooks/useUserLocation.ts](hooks/useUserLocation.ts#L22) | `readLocation()` baris 22 | Minta izin, cek hasilnya, ambil posisi, lalu nama tempat. |
-| TPS terdekat | [hooks/useNearestTps.ts](hooks/useNearestTps.ts#L32) | `useNearestTps()` baris 32 | Menggabungkan TPS contoh dan data admin, lalu mengurutkan jaraknya. |
-| Izin ditolak | [components/location/LocationStatusView.tsx](components/location/LocationStatusView.tsx#L36) | `LocationStatusView()` baris 36 | Jika ditolak permanen, tombol Buka Pengaturan muncul. |
+| Ambil posisi | [services/LocationService.ts](services/LocationService.ts#L31) | `getCurrentPosition()` baris 31 | Membaca latitude dan longitude dari GPS. |
+| Nama tempat | [services/LocationService.ts](services/LocationService.ts#L44) | `getPlaceName()` baris 44 | Mengubah koordinat menjadi nama daerah. |
+| Alur izin lokasi | [hooks/useUserLocation.ts](hooks/useUserLocation.ts#L23) | `readLocation()` baris 23 | Cek izin, ambil posisi, lalu nama tempat. |
+| Tempat terdekat | [hooks/useNearestPoints.ts](hooks/useNearestPoints.ts#L16) | `useNearestPoints()` baris 16 | Menghitung jarak ke tiap tempat setor, lalu mengurutkannya. |
+| Izin ditolak | [components/location/LocationStatusView.tsx](components/location/LocationStatusView.tsx#L19) | `LocationStatusView()` baris 19 | Jika ditolak permanen, tombol Buka Pengaturan muncul. |
 | Izin kamera | [hooks/useCameraCapture.ts](hooks/useCameraCapture.ts#L26) | `useCameraPermissions()` baris 26 | Membaca status izin dan fungsi untuk memintanya. |
 | Mengambil foto | [hooks/useCameraCapture.ts](hooks/useCameraCapture.ts#L44) | `takePicture()` baris 44 | Memanggil `takePictureAsync` lewat ref kamera. |
-| Tampilan kamera | [app/camera.tsx](app/camera.tsx#L123) | `CameraView` baris 123 | Urutannya: izin dimuat, belum diizinkan, pratinjau, lalu kamera. |
-| Galeri | [services/ProfilePhotoService.ts](services/ProfilePhotoService.ts#L38) | `pickFromGallery()` baris 38 | Minta izin, buka galeri, dan potong foto menjadi persegi. |
-| Menyimpan file | [services/ProfilePhotoService.ts](services/ProfilePhotoService.ts#L61) | `save()` baris 61 | Menyalin foto dari cache ke folder dokumen agar tidak dihapus sistem. |
-| Berbagi foto | [context/ProfilePhotoContext.tsx](context/ProfilePhotoContext.tsx#L35) | `ProfilePhotoProvider()` baris 35 | Foto yang sama tampil di Akun dan di header Beranda. |
+| Tampilan kamera | [app/camera.tsx](app/camera.tsx#L113) | `CameraView` baris 113 | Urutannya: izin dimuat, belum diizinkan, pratinjau, lalu kamera. |
+| Kamera dan galeri bawaan HP | [services/ProfilePhotoService.ts](services/ProfilePhotoService.ts#L38) | `pick()` baris 38 | Minta izin, buka kamera atau galeri, dan potong foto menjadi persegi. |
+| Menyimpan file | [services/ProfilePhotoService.ts](services/ProfilePhotoService.ts#L68) | `save()` baris 68 | Menyalin foto dari cache ke folder dokumen agar tidak dihapus sistem. |
+| Memperkecil dan mengunggah | [services/photoService.ts](services/photoService.ts#L14) | `uploadPhoto()` baris 14 | Foto barang dan setoran diperkecil menjadi 1080 piksel, lalu dikirim ke Supabase Storage. |
+| Berbagi foto profil | [context/ProfilePhotoContext.tsx](context/ProfilePhotoContext.tsx#L35) | `ProfilePhotoProvider()` baris 35 | Foto yang sama tampil di Akun dan di Beranda. |
 
 **Cara mendemokan**
 
-1. Buka tab Lokasi, izinkan lokasi, lalu tunjukkan TPS berlabel TERDEKAT. Ketuk Rute untuk membuka Google Maps.
-2. Buka Akun, ketuk foto profil, Ambil Foto, izinkan kamera, jepret, lalu Gunakan Foto.
-3. Tutup aplikasi lalu buka lagi. Foto masih ada karena tersimpan sebagai file.
+1. Buka tab Lokasi, ketuk Gunakan lokasi saya, lalu izinkan. Kartu utama berisi tempat terdekat. Ketuk Buka di Maps untuk melihat rute.
+2. Ketuk Setor di sini. Form setoran terbuka dengan tempat yang sudah terisi.
+3. Buka Akun, Ubah profil, Ganti foto, Ambil foto, jepret, lalu pakai fotonya. Tutup aplikasi dan buka lagi, fotonya masih ada.
 
-Peta di dalam aplikasi membutuhkan API key Google Maps saat APK dibuat. Tanpa key, aplikasi menampilkan keterangan pengganti dan daftar TPS tetap bisa dipakai.
+Peta di dalam aplikasi membutuhkan API key Google Maps saat APK dibuat. Tanpa key, aplikasi menampilkan gambar pengganti dan daftar tempat tetap bisa dipakai. Tempat setor ditambahkan admin lewat Panel admin > Tempat.
 
 ### Pertanyaan yang mungkin diajukan
 
@@ -621,21 +584,21 @@ Peta di dalam aplikasi membutuhkan API key Google Maps saat APK dibuat. Tanpa ke
 
 Jelaskan kegunaannya, minta izin, lalu cek hasilnya. Jika diizinkan, fitur berjalan. Jika ditolak tetapi masih boleh bertanya, sediakan tombol coba lagi. Jika `canAskAgain` bernilai false, arahkan ke Pengaturan HP.
 
-**2. Mengapa foto disalin dengan expo-file-system?**
+**2. Mengapa foto profil disalin dengan expo-file-system?**
 
 Hasil kamera dan galeri berada di folder cache yang bisa dihapus sistem kapan saja. Foto disalin ke `Paths.document` agar tetap ada. SecureStore hanya menyimpan nama filenya.
 
-**3. Bagaimana jarak TPS dihitung?**
+**3. Mengapa foto barang diperkecil sebelum diunggah?**
+
+Foto kamera bisa berukuran beberapa MB. Dengan sisi terpanjang 1080 piksel, unggahan lebih cepat, hemat kuota, dan tidak melewati batas 5 MB di Storage.
+
+**4. Bagaimana jarak dihitung?**
 
 Memakai rumus Haversine di `utils/distance.ts`. Hasilnya jarak garis lurus, jadi bisa lebih pendek daripada jarak jalan di Google Maps.
 
-**4. Apa beda expo-camera dan expo-image-picker?**
+**5. Apa beda expo-camera dan expo-image-picker?**
 
-expo-camera menampilkan kamera di dalam layar buatan kita, jadi tombol dan pratinjaunya kita atur. expo-image-picker membuka galeri bawaan HP untuk memilih foto yang sudah ada.
-
-**5. Apa yang terjadi jika GPS dimatikan?**
-
-`getCurrentPosition` gagal, lalu `readLocation` mengembalikan status "error" beserta pesannya. Layar menampilkan pesan dan tombol Coba Lagi, aplikasi tidak tertutup.
+expo-camera menampilkan kamera di dalam layar buatan kita, dipakai untuk foto profil. expo-image-picker membuka kamera atau galeri bawaan HP, dipakai untuk foto barang dan setoran.
 
 ### Latihan live code
 
@@ -653,11 +616,11 @@ Ganti menjadi:
 useState<CameraType>("back")
 ```
 
-Hasil: kamera terbuka langsung memakai kamera belakang.
+Hasil: kamera foto profil terbuka langsung memakai kamera belakang.
 
 **Latihan 5.2: Menaikkan akurasi lokasi**
 
-Di [services/LocationService.ts](services/LocationService.ts#L29) baris 29, cari:
+Di [services/LocationService.ts](services/LocationService.ts#L34) baris 34, cari:
 
 ```tsx
 Location.Accuracy.Balanced
@@ -671,49 +634,36 @@ Location.Accuracy.High
 
 Hasil: posisi lebih teliti, tetapi memakan waktu dan baterai lebih banyak.
 
-**Latihan 5.3: Hanya menampilkan TPS dalam 5 km**
+**Latihan 5.3: Hanya menampilkan tempat dalam 5 km**
 
-Di [app/(app)/location.tsx](app/%28app%29/location.tsx#L67) baris 67, cari:
+Di [app/(app)/location.tsx](app/%28app%29/location.tsx#L77) baris 77, cari:
 
 ```tsx
-  const nearestId = nearest?.id ?? null;
+  const others = points.filter((point) => point.id !== current?.id);
 ```
 
 Ganti menjadi:
 
 ```tsx
-  const nearestId = nearest?.id ?? null;
-  // Sebelum posisi diketahui (null), semua TPS tetap tampil.
-  const visiblePoints = rankedPoints.filter(
-    (point) => point.distanceKm === null || point.distanceKm <= 5,
+  // Sebelum posisi diketahui (null), semua tempat tetap tampil.
+  const others = points.filter(
+    (point) => point.id !== current?.id && (point.distanceKm === null || point.distanceKm <= 5),
   );
 ```
 
-Di [app/(app)/location.tsx](app/%28app%29/location.tsx#L115) baris 115, cari:
+Di [app/(app)/location.tsx](app/%28app%29/location.tsx#L182) baris 182, cari:
 
 ```tsx
-Bank sampah dan TPS ({rankedPoints.length})
+>Tempat lain<
 ```
 
 Ganti menjadi:
 
 ```tsx
-TPS dalam 5 km ({visiblePoints.length})
+>Tempat lain dalam 5 km<
 ```
 
-Di [app/(app)/location.tsx](app/%28app%29/location.tsx#L119) baris 119, cari:
-
-```tsx
-{rankedPoints.map((point) => (
-```
-
-Ganti menjadi:
-
-```tsx
-{visiblePoints.map((point) => (
-```
-
-Hasil: daftar hanya berisi TPS yang jaraknya paling jauh 5 km. Dari luar Malang, daftarnya bisa kosong.
+Hasil: daftar di bawah kartu utama hanya berisi tempat yang jaraknya paling jauh 5 km.
 
 ## 7. Modul 6: Notifikasi
 
@@ -726,25 +676,35 @@ Hasil: daftar hanya berisi TPS yang jaraknya paling jauh 5 km. Dari luar Malang,
 | Izin | [lib/notificationService.ts](lib/notificationService.ts#L84) | `ensurePermission()` baris 84 | Cek izin dulu, minta hanya jika belum ada. |
 | Notifikasi instan | [lib/notificationService.ts](lib/notificationService.ts#L98) | `sendNow()` baris 98 | Langsung tampil. |
 | Terjadwal | [lib/notificationService.ts](lib/notificationService.ts#L105) | `sendInSeconds()` baris 105 | Tampil setelah sekian detik. |
-| Harian | [lib/notificationService.ts](lib/notificationService.ts#L120) | `scheduleDaily()` baris 120 | ID tetap, jadi tidak pernah dobel. |
-| Batal | [lib/notificationService.ts](lib/notificationService.ts#L134) | `cancelById()` baris 134 | Membatalkan satu jadwal. `cancelAll` membatalkan semuanya. |
-| Token push | [lib/notificationService.ts](lib/notificationService.ts#L164) | `getPushToken()` baris 164 | Alamat HP untuk menerima push. Membutuhkan projectId EAS dan Firebase. |
-| Sesuai tema aplikasi | [lib/notificationService.ts](lib/notificationService.ts#L147) | `notifyDepositSaved()` baris 147 | Muncul setelah setoran baru tersimpan. |
+| Harian | [lib/notificationService.ts](lib/notificationService.ts#L121) | `scheduleDaily()` baris 121 | ID tetap, jadi tidak pernah dobel. Dipakai menu Pengingat setor. |
+| Membaca jadwal | [lib/notificationService.ts](lib/notificationService.ts#L139) | `getDailyReminder()` baris 139 | Jadwal disimpan sistem HP, jadi tetap ada setelah aplikasi ditutup. |
+| Token push | [lib/notificationService.ts](lib/notificationService.ts#L175) | `getPushToken()` baris 175 | Alamat HP untuk menerima push. Membutuhkan projectId EAS dan Firebase. |
+| Simpan dan hapus token | [services/pushService.ts](services/pushService.ts#L14) | `registerPushToken(), removePushToken()` baris 14 | Disimpan setelah login, dihapus sebelum logout. |
+| Mengirim push | [services/pushService.ts](services/pushService.ts#L41) | `sendPush()` baris 41 | Meminta token penerima ke database, lalu POST ke server Expo. |
 | Daftar tujuan yang boleh | [lib/notificationRouting.ts](lib/notificationRouting.ts#L4) | `ALLOWED_ROUTES` baris 4 | Hanya layar di daftar ini yang bisa dibuka dari notifikasi. |
-| Memilih tujuan | [lib/notificationRouting.ts](lib/notificationRouting.ts#L21) | `getNotificationRoute()` baris 21 | Tujuan kosong atau tidak dikenal selalu menjadi Beranda. |
+| Memilih tujuan | [lib/notificationRouting.ts](lib/notificationRouting.ts#L23) | `getNotificationRoute()` baris 23 | Tujuan kosong atau tidak dikenal selalu menjadi Beranda. |
 | Foreground | [hooks/useNotificationObserver.ts](hooks/useNotificationObserver.ts#L44) | `addNotificationReceivedListener` baris 44 | Notifikasi masuk saat aplikasi dibuka. |
 | Background | [hooks/useNotificationObserver.ts](hooks/useNotificationObserver.ts#L49) | `addNotificationResponseReceivedListener` baris 49 | Notifikasi diketuk saat aplikasi di latar belakang. |
 | Cold start | [hooks/useNotificationObserver.ts](hooks/useNotificationObserver.ts#L52) | `getLastNotificationResponse()` baris 52 | Membaca ketukan yang membuka aplikasi dari keadaan tertutup. |
 | Cleanup | [hooks/useNotificationObserver.ts](hooks/useNotificationObserver.ts#L55) | `remove()` baris 55 | Listener dilepas saat tidak dipakai lagi. |
 
+**Push otomatis antar pengguna**
+
+| Kejadian | Penerima | Layar yang dibuka |
+|---|---|---|
+| Setoran diselesaikan atau ditolak admin | Penyetor | Setoran |
+| Pesanan baru | Pemilik toko | Toko saya |
+| Pesanan disetujui atau ditolak | Pembeli | Pesanan saya |
+| Pesanan dibatalkan | Pemilik toko | Toko saya |
+
 **Urutan saat notifikasi diketuk**
 
-1. Notifikasi membawa `data: { screen: "/location" }`.
+1. Notifikasi membawa `data: { screen: "/orders" }`.
 2. Observer menerima ketukan dan memastikan ketukan yang sama tidak diproses dua kali.
 3. `getNotificationRoute` memeriksa tujuan, lalu menyimpannya di state `pending`.
 4. Setelah sesi siap dan pengguna sudah login, `router.replace(pending)` dijalankan.
 
-**Cara mendemokan:** ikuti [bab 10](#10-langkah-uji-notifikasi), minimal Uji 1, 2, dan 3.
+**Cara mendemokan:** ikuti [bab 11](#11-langkah-uji-notifikasi), minimal Uji 1, 2, dan 3.
 
 ### Pertanyaan yang mungkin diajukan
 
@@ -756,37 +716,37 @@ Foreground: aplikasi sedang terbuka, banner diatur handler. Background: aplikasi
 
 Saat cold start, sesi Supabase belum selesai dimuat dan Stack belum tampil. Pengguna yang belum login juga harus login dulu. Jadi tujuannya disimpan di `pending` dan dibuka setelah semuanya siap.
 
-**3. Mengapa ID channel memakai `letcycle-reminders-v2`?**
-
-Setelah channel dibuat, tingkat kepentingannya hanya bisa diubah pengguna di Pengaturan, tidak lewat kode. Agar HIGH berlaku, dibuat channel dengan ID baru.
-
-**4. Apa beda notifikasi lokal dan push?**
+**3. Apa beda notifikasi lokal dan push?**
 
 Notifikasi lokal dibuat oleh aplikasi di HP itu sendiri dan tidak membutuhkan internet. Push dikirim dari server lewat Expo dan Firebase ke token HP tersebut.
 
-**5. Bagaimana jika data notifikasi berisi tujuan yang salah?**
+**4. Mengapa token penerima diambil lewat fungsi database?**
 
-Tujuan tidak pernah dipakai mentah. Hanya rute di `ALLOWED_ROUTES` yang diterima. Nilai lain, termasuk `/admin` atau alamat web, membuka Beranda.
+Tabel `push_tokens` hanya bisa dibaca pemiliknya. Fungsi `get_order_push_tokens` memeriksa dulu bahwa pengirim adalah pembeli atau penjual di pesanan itu, baru memberikan token pihak lawannya.
+
+**5. Bagaimana jika push gagal terkirim?**
+
+Semua fungsi di `pushService.ts` menangkap kesalahannya sendiri. Status pesanan atau setoran sudah tersimpan lebih dulu, jadi tidak ikut batal.
 
 ### Latihan live code
 
 **Latihan 6.1: Pengingat harian pukul 07.30**
 
-Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L82) baris 82, cari:
+Di [app/(app)/local.tsx](app/%28app%29/local.tsx#L63) baris 63, cari:
 
 ```tsx
-        label="Pengingat harian 20.00"
-        onPress={() => void run(() => scheduleDaily(20, 0), "Pengingat harian 20.00 aktif.")}
+          label="Pengingat harian 20.00"
+          onPress={() => void run(() => scheduleDaily(20, 0), "Pengingat harian 20.00 aktif.")}
 ```
 
 Ganti menjadi:
 
 ```tsx
-        label="Pengingat harian 07.30"
-        onPress={() => void run(() => scheduleDaily(7, 30), "Pengingat harian 07.30 aktif.")}
+          label="Pengingat harian 07.30"
+          onPress={() => void run(() => scheduleDaily(7, 30), "Pengingat harian 07.30 aktif.")}
 ```
 
-Hasil: setelah tombol ditekan, jadwal harian tetap satu dan berbunyi pukul 07.30.
+Hasil: setelah tombol ditekan, jadwal harian tetap satu dan menu Pengingat setor di Akun menampilkan 07.30.
 
 **Latihan 6.2: Mengubah layar tujuan**
 
@@ -806,117 +766,160 @@ Ganti menjadi:
 
 Hasil: notifikasi "Ayo pilah sampahmu" yang diketuk membuka Marketplace.
 
-**Latihan 6.3: Menambah nilai rupiah di notifikasi setoran**
+**Latihan 6.3: Mengubah isi notifikasi setoran**
 
-Di [lib/notificationService.ts](lib/notificationService.ts#L149) baris 149, cari:
+Di [lib/notificationService.ts](lib/notificationService.ts#L165) baris 165, cari:
 
 ```tsx
-  points: number,
-): Promise<void> {
+title: "Setoran terkirim",
 ```
 
 Ganti menjadi:
 
 ```tsx
-  points: number,
-  amountText: string,
-): Promise<void> {
+title: "Terima kasih sudah memilah",
 ```
 
-Di [lib/notificationService.ts](lib/notificationService.ts#L155) baris 155, cari:
+Hasil: setelah mencatat setoran baru, judul notifikasinya berubah.
 
-```tsx
-kamu dapat ${points} poin.`
+## 8. Alur toko dan pesanan
+
+Satu akun bisa membeli dan berjualan. Yang mau berjualan cukup membuka toko. Barang diambil sendiri dan dibayar tunai.
+
+```text
+Pembeli                          Penjual
+Keranjang -> Checkout
+  create_order   -> MENUNGGU  ->  Setujui (accept_order) -> SIAP DIAMBIL
+                                  Tolak   (reject_order) -> DITOLAK
+  Batalkan (cancel_order) saat menunggu atau siap diambil -> DIBATALKAN
+Datang, bayar tunai, sebut kode
+                                  Isi kode (complete_order) -> SELESAI
 ```
 
-Ganti menjadi:
-
-```tsx
-kamu dapat ${points} poin senilai ${amountText}.`
-```
-
-Di [components/home/data-sections.tsx](components/home/data-sections.tsx#L393) baris 393, cari:
-
-```tsx
-notifyDepositSaved(formatKg(weight), payload.points)
-```
-
-Ganti menjadi:
-
-```tsx
-notifyDepositSaved(formatKg(weight), payload.points, `Rp ${formatNumber(payload.amount)}`)
-```
-
-Hasil: notifikasi setoran berbunyi "... kamu dapat 25 poin senilai Rp 10.000."
-
-## 8. Autentikasi dan role
-
-Role disimpan di tabel `profiles`. Pendaftar baru selalu mendapat role `user`. Role hanya bisa diubah lewat SQL Editor Supabase, tidak dari aplikasi.
+| Status pesanan | Status barang | Yang dilihat pembeli |
+|---|---|---|
+| Menunggu | Dipesan | Nama toko dan kota saja |
+| Siap diambil | Dipesan | Kode ambil, alamat, dan nomor HP toko |
+| Selesai | Terjual | Riwayat pesanan |
+| Ditolak | Tersedia lagi | Alasan penjual |
+| Dibatalkan | Tersedia lagi | Riwayat pesanan |
 
 | Syarat | File | Fungsi dan baris | Penjelasan |
 |---|---|---|---|
-| Memuat role | [context/AuthContext.tsx](context/AuthContext.tsx#L19) | `readProfile()` baris 19 | Mengambil username dan role dari tabel profiles. |
-| isAdmin | [context/AuthContext.tsx](context/AuthContext.tsx#L101) | `isAdmin` baris 101 | Bernilai true hanya jika profil milik akun ini berperan admin. |
-| Menjaga Panel Admin | [app/(app)/admin.tsx](app/%28app%29/admin.tsx#L20) | `AdminScreen()` baris 20 | Bukan admin langsung diarahkan ke Beranda. |
-| Tombol khusus admin | [components/home/data-sections.tsx](components/home/data-sections.tsx#L251) | `CategoriesSection()` baris 251 | Tombol kelola hanya tampil jika `editable` diisi, yaitu di Panel Admin. |
-| Hapus barang | [app/(app)/marketplace.tsx](app/%28app%29/marketplace.tsx#L226) | `canDelete()` baris 226 | Pemilik atau admin saja. |
+| Membuat pesanan | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L241) | `create_order()` baris 241 | Mengunci barang, memeriksa syarat, menghitung total, lalu menandai barang dipesan. |
+| Mengunci barang | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L275) | `for update` baris 275 | Orang kedua menunggu sampai pesanan pertama selesai, lalu mendapat status terbaru. |
+| Menyetujui | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L343) | `accept_order()` baris 343 | Menyalin alamat dan nomor HP ke pesanan, lalu membuat kode 4 karakter. |
+| Menolak | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L372) | `reject_order()` baris 372 | Alasan wajib diisi, barang tersedia lagi. |
+| Membatalkan | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L393) | `cancel_order()` baris 393 | Hanya pembeli, sebelum pesanan selesai. |
+| Menyelesaikan | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L417) | `complete_order()` baris 417 | Hanya pemilik toko, dan kodenya harus cocok. |
+| Kode rahasia | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L233) | `order_codes_select_buyer` baris 233 | Penjual tidak bisa membaca kode, jadi harus bertemu pembeli. |
+| Memanggil dari aplikasi | [services/orderService.ts](services/orderService.ts#L44) | `createOrder()` baris 44 | Aplikasi hanya memakai `supabase.rpc()` untuk pesanan. |
+| Mencegah ketukan ganda | [hooks/useSubmit.ts](hooks/useSubmit.ts#L11) | `useSubmit()` baris 11 | Ketukan kedua diabaikan selama yang pertama berjalan. |
+
+### Pertanyaan yang mungkin diajukan
+
+**1. Mengapa pesanan dibuat lewat fungsi database, bukan insert biasa?**
+
+Membuat pesanan mengubah beberapa tabel sekaligus: pesanan, isinya, status barang, dan keranjang. Di dalam satu fungsi semuanya berhasil bersama atau batal bersama. Harga dan total juga dihitung database, jadi tidak bisa diubah dari aplikasi.
+
+**2. Bagaimana jika dua orang memesan barang yang sama?**
+
+`create_order` mengunci baris barang dengan `for update`. Orang kedua menunggu, lalu melihat statusnya sudah 'dipesan' dan mendapat pesan bahwa barang sudah dipesan orang lain.
+
+**3. Apa gunanya kode ambil?**
+
+Kode membuktikan pembeli benar-benar datang. Hanya pembeli yang bisa membacanya, sedangkan hanya penjual yang bisa memasukkannya. Jadi tidak ada pihak yang bisa menyelesaikan pesanan sendirian.
+
+**4. Di mana alamat dan nomor HP penjual disimpan?**
+
+Di `profiles`, yang hanya bisa dibaca pemilik dan admin. Tabel `stores` bisa dibaca semua orang, jadi hanya berisi nama, tentang, dan kota. Alamat baru disalin ke pesanan saat penjual menyetujui.
+
+**5. Mengapa pemilik toko bukan role baru?**
+
+Role menentukan hak khusus seperti admin. Berjualan boleh dilakukan siapa saja, jadi cukup diperiksa apakah akun itu punya baris di tabel `stores`.
+
+## 9. Setoran, role, dan cara menjadi admin
+
+Setoran baru selalu berstatus menunggu. Admin menimbang, lalu menyelesaikan atau menolaknya. Hanya setoran selesai yang masuk ke total nilai, berat, dan poin.
+
+| Syarat | File | Fungsi dan baris | Penjelasan |
+|---|---|---|---|
+| Nilai dan poin dihitung database | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L453) | `calculate_deposit()` baris 453 | Trigger menghitung harga kategori x berat, jadi angka dari aplikasi tidak dipercaya. |
+| Memproses setoran | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L524) | `verify_deposit()` baris 524 | Memeriksa `is_admin()` sebelum mengubah status. |
+| Timbangan | [components/art/ScaleDial.tsx](components/art/ScaleDial.tsx#L21) | `ScaleDial()` baris 21 | Sudut jarum dihitung dari berat. Skalanya membesar jika lebih dari 10 kg. |
+| Kartu verifikasi | [components/admin/DepositsPanel.tsx](components/admin/DepositsPanel.tsx#L26) | `VerifyCard()` baris 26 | Berat akhir, nilai akhir, tombol Selesai dan Tolak. |
+| Total hanya yang selesai | [context/HomeDataContext.tsx](context/HomeDataContext.tsx#L104) | `totals` baris 104 | Setoran menunggu dan ditolak tidak dihitung. |
+| Memuat role | [context/AuthContext.tsx](context/AuthContext.tsx#L20) | `readProfile()` baris 20 | Mengambil profil dan role dari tabel profiles. |
+| Menjaga Panel admin | [app/(app)/admin.tsx](app/%28app%29/admin.tsx#L41) | `AdminScreen()` baris 41 | Bukan admin langsung diarahkan ke Beranda. |
 | Pemeriksa di database | [supabase/migrations/20270102000000_add_roles_and_policies.sql](supabase/migrations/20270102000000_add_roles_and_policies.sql#L72) | `is_admin()` baris 72 | Dipakai kebijakan RLS untuk memeriksa role. |
-| Profil pendaftar baru | [supabase/migrations/20270102000000_add_roles_and_policies.sql](supabase/migrations/20270102000000_add_roles_and_policies.sql#L27) | `create_profile_for_new_user()` baris 27 | Trigger yang membuat profil otomatis dengan role user. |
+| Izin per kolom | [supabase/migrations/20270103000000_add_stores_and_orders.sql](supabase/migrations/20270103000000_add_stores_and_orders.sql#L18) | `grant update` baris 18 | Kolom `role` tidak ada di daftar, jadi tidak bisa diubah dari aplikasi. |
+
+### Cara menjadi admin
+
+Role hanya bisa diubah lewat Supabase, tidak dari aplikasi.
+
+1. Daftar lewat aplikasi seperti biasa.
+2. Buka Supabase Dashboard, SQL Editor, lalu jalankan perintah ini dengan emailmu:
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'ganti@email.com');
+```
+
+3. Keluar lalu masuk lagi di aplikasi. Menu Panel admin muncul di tab Akun.
+4. Jalankan `supabase/seed_data_contoh.sql` (ganti `v_email` dulu) atau isi Panel admin > Tempat, supaya tab Lokasi dan pilihan tempat setor tidak kosong.
 
 | Hal | Sebelum login | User | Admin |
 |---|---|---|---|
-| Layar yang terbuka | Hanya login dan daftar | 5 tab, detail barang, notifikasi, token push | Sama, ditambah Panel Admin |
-| Kategori dan harga | Tidak bisa | Membaca | Menambah, mengubah, menghapus |
-| Tempat pengumpulan | Tidak bisa | Membaca di tab Lokasi | Menambah, mengubah, menghapus |
-| Setoran | Tidak bisa | Mengelola miliknya | Mengelola miliknya, membaca semua |
-| Jualan | Tidak bisa | Membaca semua, mengelola miliknya | Sama, ditambah menghapus milik siapa pun |
-| Profil | Tidak bisa | Membaca miliknya | Membaca semua |
-| Membuka `/admin` | Ke layar login | Kembali ke Beranda | Terbuka |
+| Layar yang terbuka | Hanya login dan daftar | Semua kecuali Panel admin | Semua |
+| Kategori, tempat, dan berita | Tidak bisa | Membaca | Menambah, mengubah, menghapus |
+| Setoran | Tidak bisa | Mengelola miliknya saat menunggu | Membaca semua, memproses |
+| Barang | Tidak bisa | Membaca semua, mengelola miliknya | Sama, ditambah menghapus barang orang lain yang tidak sedang dipesan |
+| Pesanan | Tidak bisa | Yang ia beli atau yang masuk ke tokonya | Membaca semua |
+| Nomor HP dan alamat | Tidak bisa | Miliknya, atau toko yang sudah menyetujui pesanannya | Membaca semua |
 
-Ada dua lapis penjagaan. Aplikasi menyembunyikan tombol dan layar agar tampilan rapi. RLS di database menolak permintaan yang tidak diizinkan, dan inilah penjagaan yang sebenarnya.
+Ada dua lapis penjagaan. Aplikasi menyembunyikan tombol dan layar agar tampilan rapi. RLS dan fungsi database menolak permintaan yang tidak diizinkan, dan inilah penjagaan yang sebenarnya.
 
-Mengubah role menjadi admin: jalankan query A di bagian akhir file migrasi, lalu keluar dan masuk lagi di aplikasi.
+## 10. Urutan demo 5 menit
 
-## 9. Urutan demo 4 menit
-
-Siapkan dulu: sudah login sebagai User, izin lokasi dan notifikasi aktif, dan sudah ada minimal satu setoran. Catat juga akun admin.
+Siapkan dua HP atau dua akun: **akun A** punya toko dengan minimal dua barang dan menjadi admin, **akun B** sebagai pembeli dengan izin lokasi dan notifikasi aktif. Tambahkan juga minimal satu tempat setor. Cara tercepat: jalankan `supabase/seed_data_contoh.sql` dengan email akun A, yang mengisi semua jenis data.
 
 | Waktu | Yang dilakukan | Yang dijelaskan |
 |---|---|---|
-| 0.00-0.30 | Tunjukkan Beranda dan 5 tab | Tujuan aplikasi, sesi tersimpan (Modul 4), navigasi (Modul 2) |
-| 0.30-1.10 | Tab Setoran: catat 2,5 kg, ketuk notifikasinya | CRUD (Modul 4) dan notifikasi lokal (Modul 6) |
-| 1.10-1.40 | Tab Marketplace: cari, Lihat Detail, Kembali | API (Modul 3), `push` dan `back` (Modul 2) |
-| 1.40-2.10 | Tab Lokasi: TPS terdekat dan Rute | Izin dan lokasi (Modul 5) |
-| 2.10-2.35 | Akun: ganti foto dengan kamera | Kamera dan penyimpanan file (Modul 5) |
-| 2.35-3.05 | Keluar, lalu masuk sebagai Admin | Role dan data yang ikut berganti |
-| 3.05-3.35 | Panel Admin: tambah kategori, lihat semua setoran | RLS |
-| 3.35-4.00 | Notifikasi 10 detik, tekan Home, ketuk notifikasinya | Background (Modul 6) |
+| 0.00-0.30 | B: Beranda, buka satu berita | Sesi tersimpan (Modul 4), Promise dan batas waktu (Modul 3) |
+| 0.30-1.10 | B: Lokasi, Setor di sini, catat 2,5 kg | Izin lokasi (Modul 5), CRUD (Modul 4), notifikasi lokal (Modul 6) |
+| 1.10-1.40 | A: Panel admin, ubah berat, Selesai | Role, RLS, nilai dihitung database |
+| 1.40-2.30 | B: Marketplace, cari, detail, keranjang, checkout | `push` dan `back` (Modul 2), `create_order` |
+| 2.30-3.10 | A: Toko saya, Pesanan baru, Setujui | Status barang berubah, push ke pembeli |
+| 3.10-3.50 | B: Pesanan saya, tunjukkan kode. A: isi kode | Kode ambil, hasil penjualan bertambah |
+| 3.50-4.20 | B: Akun, level tanaman, ganti foto | Loop dan array (Modul 1), kamera dan file (Modul 5) |
+| 4.20-5.00 | A: Uji, notifikasi 10 detik, tekan Home, ketuk | Background (Modul 6) |
 
-## 10. Langkah uji notifikasi
+## 11. Langkah uji notifikasi
 
 ### Persiapan
 
 1. Uji lokal bisa memakai Expo Go atau APK. Uji push **harus memakai APK**, karena Expo Go di Android tidak mendukung push sejak SDK 53.
 2. Buat APK dengan `eas build --profile preview --platform android`, copot versi lama, lalu pasang yang baru.
 3. Di HP, buka Pengaturan, Aplikasi, **LetCycle**. Aktifkan semua notifikasi dan atur baterai menjadi Tanpa batasan. Pada Xiaomi, Oppo, Vivo, dan Realme aktifkan juga Autostart.
-4. Masuk ke aplikasi, buka **Akun**, lalu **Notifikasi** (atau ketuk lonceng di Beranda). Ketuk Kirim sekarang dan pilih Izinkan.
+4. Masuk sebagai admin, buka **Akun**, **Panel admin**, **Uji**, lalu **Notifikasi lokal**. Ketuk Kirim sekarang dan pilih Izinkan.
 
 ### Notifikasi lokal dan terjadwal
 
 | No | Kondisi | Langkah | Hasil yang benar |
 |---|---|---|---|
 | 1 | Aplikasi terbuka | Kirim sekarang, lalu ketuk banner | Membuka Beranda |
-| 2 | Latar belakang | Kirim 10 detik lagi, tekan tombol Home, tunggu, lalu ketuk | Membuka Lokasi TPS |
-| 3 | Tertutup | Kirim 10 detik lagi, geser aplikasi dari recent apps, tunggu, lalu ketuk | Aplikasi mulai dari awal lalu membuka Lokasi TPS satu kali |
+| 2 | Latar belakang | Kirim 10 detik lagi, tekan tombol Home, tunggu, lalu ketuk | Membuka Lokasi |
+| 3 | Tertutup | Kirim 10 detik lagi, geser aplikasi dari recent apps, tunggu, lalu ketuk | Aplikasi mulai dari awal lalu membuka Lokasi satu kali |
 | 4 | Harian | Ketuk Pengingat harian 20.00 dua kali | Daftar Terjadwal tetap berisi satu pengingat harian |
-| 5 | Batal satu | Ketuk Batal pada satu jadwal | Hanya jadwal itu yang hilang |
+| 5 | Batal satu | Ketuk tanda silang pada satu jadwal | Hanya jadwal itu yang hilang |
 | 6 | Batal semua | Ketuk Batalkan semua | Terjadwal (0) |
-| 7 | Setoran baru | Tab Setoran, catat 2,5 kg | Muncul "Setoran berhasil dicatat", diketuk membuka Setoran |
-| 8 | Ubah setoran | Ubah beratnya lalu simpan | Tidak ada notifikasi |
+| 7 | Setoran baru | Tab Setoran, catat 2,5 kg | Muncul "Setoran terkirim", diketuk membuka Setoran |
+| 8 | Pengingat setor | Akun > Pengingat setor, nyalakan, tutup aplikasi, buka lagi | Jamnya masih tersimpan |
 
 ### Push lewat expo.dev/notifications
 
-1. Di HP, buka **Akun**, **Token Push**, lalu ketuk Ambil Expo Push Token. Tekan lama untuk menyalin.
+1. Di HP, buka **Akun**, **Panel admin**, **Uji**, **Token push**, lalu ketuk Ambil Expo push token. Tekan lama untuk menyalin.
 2. Di laptop, buka https://expo.dev/notifications.
 3. Isi **Recipient** dengan token lengkap termasuk `ExponentPushToken[` dan `]`, lalu isi judul dan pesan.
 4. Isi **Channel ID** dengan `default`.
@@ -926,10 +929,20 @@ Siapkan dulu: sudah login sebagai User, izin lokasi dan notifikasi aktif, dan su
 |---|---|---|---|
 | 9 | Aplikasi terbuka | `{"screen":"/marketplace"}` | Banner muncul, diketuk membuka Marketplace |
 | 10 | Latar belakang | `{"screen":"/account"}` | Membuka Akun |
-| 11 | Tertutup | `{"screen":"/location"}` | Aplikasi mulai lalu membuka Lokasi TPS |
+| 11 | Tertutup | `{"screen":"/location"}` | Aplikasi mulai lalu membuka Lokasi |
 | 12 | Belum login dan tertutup | `{"screen":"/marketplace"}` | Layar login dulu, setelah masuk langsung ke Marketplace |
 | 13 | Data kosong | (kosong) | Membuka Beranda |
-| 14 | Tujuan tidak dikenal | `{"screen":"/admin"}` | Membuka Beranda, aplikasi tidak error |
+| 14 | Tujuan tidak diizinkan | `{"screen":"/admin"}` | Membuka Beranda, aplikasi tidak error |
+
+### Push antar pengguna (dua HP, dua akun, APK)
+
+| No | Langkah | Hasil yang benar |
+|---|---|---|
+| 15 | Akun B memesan barang akun A | HP A menerima "Pesanan baru", diketuk membuka Toko saya |
+| 16 | Akun A menyetujui | HP B menerima "Pesanan disetujui", diketuk membuka Pesanan saya |
+| 17 | Akun B membatalkan | HP A menerima "Pesanan dibatalkan" |
+| 18 | Admin menyelesaikan setoran B | HP B menerima "Setoran selesai", diketuk membuka Setoran |
+| 19 | Akun B keluar, lalu A menyetujui pesanan B lainnya | HP B tidak menerima apa pun |
 
 Cadangan jika situs Expo bermasalah, jalankan di PowerShell:
 

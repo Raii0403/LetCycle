@@ -9,24 +9,25 @@
  */
 
 // 1.1 IMPORT SECTION
+import { MapArt } from "@/components/art/MapArt";
 import type { NearbyMapProps } from "@/components/location/nearbyMapProps";
 import { colors } from "@/constants/colors";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
-import { MapUnavailable } from "@/components/MapUnavailable";
 import { canShowNativeMap } from "@/utils/mapsAvailable";
 
 // Area awal peta (Kota Malang) sebelum posisi user diketahui.
 const INITIAL_REGION = { latitude: -7.96, longitude: 112.628, latitudeDelta: 0.1, longitudeDelta: 0.1 };
 // Di Android pinColor hanya memakai rona warna, jadi tiga warna ini dipilih berbeda rona.
-const USER_PIN = "#174A4A";
+const USER_PIN = "#2F6FDE";
+const NEAREST_PIN = "#F6C94A";
 
 // 1.2 EXPORT FUNCTION
 // Peta Android/iOS. Versi web ada di NearbyTpsMap.tsx.
 export function NearbyTpsMap(props: NearbyMapProps) {
-  // APK tanpa API key Google Maps: tampilkan pengganti agar tidak crash.
-  if (!canShowNativeMap) return <MapUnavailable />;
+  // APK tanpa API key Google Maps: tampilkan gambar peta agar tidak crash.
+  if (!canShowNativeMap) return <MapArt />;
   return <NativeNearbyMap {...props} />;
 }
 
@@ -49,11 +50,11 @@ function NativeNearbyMap({ ref, points, userCoordinate, nearestId, onSelect }: N
     [],
   );
 
-  // Setelah posisi user didapat, zoom peta agar posisi user dan semua TPS terlihat.
+  // Setelah posisi user didapat, zoom peta agar posisi user dan semua tempat terlihat.
   useEffect(() => {
     if (!isMapReady || !userCoordinate) return;
     mapRef.current?.fitToCoordinates([userCoordinate, ...points], {
-      edgePadding: { top: 60, right: 40, bottom: 40, left: 40 },
+      edgePadding: { top: 60, right: 40, bottom: 80, left: 40 },
       animated: true,
     });
   }, [isMapReady, points, userCoordinate]);
@@ -69,10 +70,10 @@ function NativeNearbyMap({ ref, points, userCoordinate, nearestId, onSelect }: N
         onMapReady={() => setIsMapReady(true)}
       >
         {points.map((point) => {
-          const color = point.id === nearestId ? colors.gold : colors.green;
+          const color = point.id === nearestId ? NEAREST_PIN : colors.green;
           return (
             <Marker
-              // Warna ikut di key agar marker dipasang ulang saat TPS terdekat berganti.
+              // Warna ikut di key agar marker dipasang ulang saat tempat terdekat berganti.
               key={`${point.id}-${color}`}
               coordinate={{ latitude: point.latitude, longitude: point.longitude }}
               title={point.name}
@@ -92,6 +93,6 @@ function NativeNearbyMap({ ref, points, userCoordinate, nearestId, onSelect }: N
 
 // 1.3 STYLESHEET SECTION
 const styles = StyleSheet.create({
-  container: { height: 280, borderRadius: 16, overflow: "hidden", backgroundColor: colors.mint },
+  container: { flex: 1, backgroundColor: colors.soft },
   map: { flex: 1 },
 });

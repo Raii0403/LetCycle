@@ -11,7 +11,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-export type GalleryPickResult =
+export type PickResult =
   | { type: "denied"; canAskAgain: boolean }
   | { type: "canceled" }
   | { type: "picked"; uri: string };
@@ -31,28 +31,35 @@ async function toDataUrl(uri: string): Promise<string> {
 }
 
 // 1.2 EXPORT CLASS
-// Sumber foto dari galeri dan penyimpanan foto profil di perangkat.
+// Sumber foto (kamera atau galeri) dan penyimpanan foto profil di perangkat.
 export class ProfilePhotoService {
   // 2.2 FUNCTION
-  // Minta izin -> cek status -> buka galeri -> cek apakah dibatalkan.
-  async pickFromGallery(): Promise<GalleryPickResult> {
+  // Minta izin -> cek status -> buka kamera atau galeri -> cek apakah dibatalkan.
+  async pick(source: "camera" | "gallery"): Promise<PickResult> {
+    const fromCamera = source === "camera";
     try {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      const permission = fromCamera
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (permission.status !== "granted") {
         return { type: "denied", canAskAgain: permission.canAskAgain };
       }
 
-      const result: ImagePicker.ImagePickerResult = await ImagePicker.launchImageLibraryAsync({
+      const options: ImagePicker.ImagePickerOptions = {
         mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.7,
-      });
+      };
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync(options);
       if (result.canceled) return { type: "canceled" };
 
       return { type: "picked", uri: result.assets[0].uri };
     } catch (error) {
-      throw new Error("Galeri tidak dapat dibuka. Coba lagi.", { cause: error });
+      const name = fromCamera ? "Kamera" : "Galeri";
+      throw new Error(`${name} tidak dapat dibuka. Coba lagi.`, { cause: error });
     }
   }
 

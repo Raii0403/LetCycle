@@ -5,30 +5,30 @@
  *     2.1 STATE
  *     2.2 FUNCTION
  *     2.4 MAIN RENDER
- * 1.3 STYLESHEET SECTION
  */
 
 // 1.1 IMPORT SECTION
-import { colors } from "@/constants/colors";
+import { Button } from "@/components/ui/Button";
+import { Sheet } from "@/components/ui/Sheet";
 import { useRef } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 
 // 1.2 EXPORT FUNCTION
-// Bottom sheet pilihan sumber foto profil.
+// Pilihan sumber foto: kamera atau galeri. Dipakai foto profil, foto barang, dan foto setoran.
 export function PhotoSourceModal({
   visible,
+  title,
   onClose,
   onTakePhoto,
   onPickFromGallery,
 }: {
   visible: boolean;
+  title: string;
   onClose: () => void;
   onTakePhoto: () => void;
   onPickFromGallery: () => void;
 }) {
   // 2.1 STATE
-  const insets = useSafeAreaInsets();
   const pendingAction = useRef<(() => void) | null>(null);
 
   // 2.2 FUNCTION
@@ -46,55 +46,10 @@ export function PhotoSourceModal({
 
   // 2.4 MAIN RENDER
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      onDismiss={runPendingAction}
-    >
-      <View style={styles.overlay}>
-        <Pressable accessibilityLabel="Tutup pilihan foto" style={styles.backdrop} onPress={onClose} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <Text style={styles.title}>Ganti foto profil</Text>
-          <Pressable accessibilityRole="button" style={styles.button} onPress={() => choose(onTakePhoto)}>
-            <Text style={styles.buttonText}>Ambil Foto</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={styles.button} onPress={() => choose(onPickFromGallery)}>
-            <Text style={styles.buttonText}>Pilih dari Galeri</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={[styles.button, styles.cancel]} onPress={onClose}>
-            <Text style={[styles.buttonText, styles.cancelText]}>Batal</Text>
-          </Pressable>
-        </View>
-      </View>
-    </Modal>
+    <Sheet visible={visible} title={title} onClose={onClose} onDismiss={runPendingAction}>
+      <Button icon="camera" label="Ambil foto" onPress={() => choose(onTakePhoto)} />
+      <Button icon="image" label="Pilih dari galeri" onPress={() => choose(onPickFromGallery)} />
+      <Button kind="outline" label="Batal" onPress={onClose} />
+    </Sheet>
   );
 }
-
-// 1.3 STYLESHEET SECTION
-const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "flex-end" },
-  backdrop: { position: "absolute", inset: 0, backgroundColor: "rgba(18, 61, 37, 0.45)" },
-  sheet: {
-    width: "100%",
-    maxWidth: 520,
-    alignSelf: "center",
-    gap: 10,
-    padding: 20,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    backgroundColor: colors.paleMint,
-  },
-  title: { color: colors.ink, fontSize: 16, fontWeight: "800", textAlign: "center", marginBottom: 4 },
-  button: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: colors.forest,
-  },
-  buttonText: { color: colors.white, fontWeight: "800" },
-  cancel: { backgroundColor: colors.mint },
-  cancelText: { color: colors.forest },
-});

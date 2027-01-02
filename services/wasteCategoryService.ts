@@ -1,7 +1,7 @@
 import { createCrudService } from "@/services/crud";
-import type { WasteCategoryInsert, WasteCategoryRow } from "@/types/home";
+import type { WasteCategoryInput, WasteCategoryRow } from "@/types/home";
 
-export const wasteCategoryService = createCrudService<
-  WasteCategoryRow,
-  WasteCategoryInsert
->("waste_categories", "kategori sampah");
+export const wasteCategoryService = createCrudService<WasteCategoryRow, WasteCategoryInput>(
+  "waste_categories",
+  "kategori sampah",
+);

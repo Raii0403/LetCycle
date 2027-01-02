@@ -7,6 +7,7 @@ import type {
   DepositRow,
   WasteCategoryRow,
 } from "@/types/home";
+import { getMessage } from "@/utils/errors";
 import {
   createContext,
   useCallback,
@@ -28,8 +29,8 @@ interface HomeDataContextType {
   error: string | null;
   reload: () => Promise<void>; // muat ulang diam-diam (setelah tambah/ubah/hapus)
   refresh: () => Promise<void>; // dipakai RefreshControl
-  retry: () => Promise<void>; // tombol "Coba Lagi"
-  totals: { kg: number; bottles: number; count: number; amount: number; points: number };
+  retry: () => Promise<void>; // tombol "Coba lagi"
+  totals: { kg: number; amount: number; points: number }; // hanya dari setoran yang selesai
 }
 
 const HomeDataContext = createContext<HomeDataContextType | undefined>(undefined);
@@ -61,7 +62,7 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
       setError(null);
     } catch (e) {
       if (activeUserId.current !== userId) return;
-      setError(e instanceof Error ? e.message : "Gagal memuat data.");
+      setError(getMessage(e));
     }
     setLoading(false);
   }, [userId]);
@@ -98,16 +99,15 @@ export function HomeDataProvider({ children }: { children: ReactNode }) {
     [allDeposits, userId],
   );
 
-  const totals = useMemo(
-    () => ({
-      kg: deposits.reduce((s, d) => s + Number(d.weight_kg), 0),
-      bottles: deposits.reduce((s, d) => s + d.bottle_count, 0),
-      count: deposits.length,
-      amount: deposits.reduce((s, d) => s + d.amount, 0),
-      points: deposits.reduce((s, d) => s + d.points, 0),
-    }),
-    [deposits],
-  );
+  // Setoran yang masih menunggu atau ditolak belum dihitung.
+  const totals = useMemo(() => {
+    const done = deposits.filter((d) => d.status === "selesai");
+    return {
+      kg: done.reduce((sum, d) => sum + Number(d.weight_kg), 0),
+      amount: done.reduce((sum, d) => sum + d.amount, 0),
+      points: done.reduce((sum, d) => sum + d.points, 0),
+    };
+  }, [deposits]);
 
   return (
     <HomeDataContext.Provider

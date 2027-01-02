@@ -117,11 +117,15 @@ export function sendInSeconds(
 }
 
 // Pengingat harian. Jadwal lama dengan ID sama dibatalkan dulu (anti-dobel).
+// Jamnya ikut disimpan di data supaya bisa dibaca lagi setelah aplikasi ditutup.
 export async function scheduleDaily(hour = 20, minute = 0): Promise<string> {
   await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID);
   return Notifications.scheduleNotificationAsync({
     identifier: DAILY_REMINDER_ID,
-    content: toContent(messages.daily),
+    content: {
+      ...toContent(messages.daily),
+      data: { screen: messages.daily.screen, hour, minute },
+    },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
@@ -129,6 +133,16 @@ export async function scheduleDaily(hour = 20, minute = 0): Promise<string> {
       ...channelOption(),
     },
   });
+}
+
+// Jam pengingat yang sedang aktif. Null berarti mati. Jadwalnya disimpan oleh sistem HP.
+export async function getDailyReminder(): Promise<{ hour: number; minute: number } | null> {
+  const daily = (await listScheduled()).find((n) => n.identifier === DAILY_REMINDER_ID);
+  if (!daily) return null;
+  const { hour, minute } = (daily.content.data ?? {}) as { hour?: unknown; minute?: unknown };
+  return typeof hour === "number" && typeof minute === "number"
+    ? { hour, minute }
+    : { hour: 20, minute: 0 }; // jadwal dari versi lama yang belum menyimpan jam
 }
 
 export function cancelById(id: string): Promise<void> {
@@ -143,16 +157,13 @@ export function listScheduled(): Promise<Notifications.NotificationRequest[]> {
   return Notifications.getAllScheduledNotificationsAsync();
 }
 
-// Notifikasi setoran baru. Tidak pernah melempar error ke pemanggil.
-export async function notifyDepositSaved(
-  weightText: string,
-  points: number,
-): Promise<void> {
+// Notifikasi setelah setoran dikirim. Tidak pernah melempar error ke pemanggil.
+export async function notifyDepositSent(categoryName: string, weightText: string): Promise<void> {
   try {
     if (!(await ensurePermission())) return;
     await sendNow({
-      title: "Setoran berhasil dicatat",
-      body: `${weightText} sampah tercatat, kamu dapat ${points} poin.`,
+      title: "Setoran terkirim",
+      body: `${categoryName} ${weightText} menunggu ditimbang admin.`,
       screen: "/deposits",
     });
   } catch (error) {

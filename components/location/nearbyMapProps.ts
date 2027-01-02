@@ -5,7 +5,8 @@
  */
 
 // 1.1 IMPORT SECTION
-import type { Coordinate, TpsLocation } from "@/types/location";
+import type { CollectionPointRow } from "@/types/home";
+import type { Coordinate } from "@/types/location";
 import type { Ref } from "react";
 
 // 1.2 EXPORT TYPES
@@ -15,7 +16,7 @@ export interface NearbyMapHandle {
 
 export interface NearbyMapProps {
   ref?: Ref<NearbyMapHandle>;
-  points: TpsLocation[];
+  points: CollectionPointRow[];
   userCoordinate: Coordinate | null;
   nearestId: string | null;
   onSelect: (id: string) => void;

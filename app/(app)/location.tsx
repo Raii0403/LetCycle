@@ -11,144 +11,211 @@
 
 // 1.1 IMPORT SECTION
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { Loading } from "@/components/Loading";
 import { LocationStatusView } from "@/components/location/LocationStatusView";
 import type { NearbyMapHandle } from "@/components/location/nearbyMapProps";
 import { NearbyTpsMap } from "@/components/location/NearbyTpsMap";
-import { TpsDetailCard } from "@/components/location/TpsDetailCard";
-import { TpsListItem } from "@/components/location/TpsListItem";
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Screen } from "@/components/ui/Screen";
 import { colors } from "@/constants/colors";
+import { useAuth } from "@/context/AuthContext";
 import { useHomeData } from "@/context/HomeDataContext";
-import { useNearestTps } from "@/hooks/useNearestTps";
+import { useNearestPoints } from "@/hooks/useNearestPoints";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { locationService } from "@/services/LocationService";
-import type { RankedTps } from "@/types/location";
-import { Ionicons } from "@expo/vector-icons";
+import { commonStyles } from "@/styles/common";
+import type { RankedPoint } from "@/types/location";
+import { showMessage } from "@/utils/confirm";
+import { formatDistance } from "@/utils/distance";
+import { getMessage } from "@/utils/errors";
+import { Feather } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View, type ScrollView } from "react-native";
 
 // 1.2 EXPORT DEFAULT FUNCTION
 export default function LocationScreen() {
   // 2.1 STATE
-  const { coordinate, status, canAskAgain, error, refresh } = useUserLocation();
-  const { allPoints, rankedPoints, nearest } = useNearestTps(coordinate);
-  const homeData = useHomeData(); // tempat pengumpulan yang ditambah admin
+  const router = useRouter();
+  const { isAdmin } = useAuth();
+  const { coordinate, placeName, status, canAskAgain, error, refresh } = useUserLocation();
+  const points = useNearestPoints(coordinate);
+  const homeData = useHomeData();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [routeError, setRouteError] = useState("");
   const mapRef = useRef<NearbyMapHandle>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // 2.2 FUNCTION
   function selectPoint(id: string) {
-    const point = allPoints.find((item) => item.id === id);
+    const point = points.find((item) => item.id === id);
     if (!point) return;
     setSelectedId(id);
-    setRouteError("");
     mapRef.current?.focusOn(point);
     scrollRef.current?.scrollTo({ y: 0, animated: true }); // peta ada di paling atas
   }
 
-  function focusMyLocation() {
-    setSelectedId(null);
+  function goToMyLocation() {
+    setSelectedId(null); // kembali menampilkan tempat terdekat
     if (coordinate) mapRef.current?.focusOn(coordinate);
-    else void refresh();
+    void refresh();
   }
 
-  async function openRoute(point: RankedTps) {
-    setRouteError("");
+  async function openMaps(point: RankedPoint) {
     try {
       await locationService.openRoute(point, coordinate);
     } catch (openError) {
-      setRouteError(openError instanceof Error ? openError.message : "Google Maps tidak dapat dibuka.");
+      showMessage("Peta", getMessage(openError));
     }
   }
 
   // 2.3 CONDITIONAL RENDERING
-  const selected = rankedPoints.find((point) => point.id === selectedId) ?? null;
-  const nearestId = nearest?.id ?? null;
+  // Kartu utama: tempat yang dipilih, atau yang paling atas (terdekat).
+  const current = points.find((point) => point.id === selectedId) ?? points[0];
+  const others = points.filter((point) => point.id !== current?.id);
 
   // 2.4 MAIN RENDER
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={homeData.refreshing}
-          onRefresh={() => void homeData.refresh()}
-          tintColor={colors.forest}
-        />
+    <Screen
+      topColor="#DFE8D5"
+      scrollRef={scrollRef}
+      refreshing={homeData.refreshing}
+      onRefresh={() => void homeData.refresh()}
+      contentStyle={styles.content}
+      hero={
+        <View style={styles.hero}>
+          <AppText variant="h1" color={colors.teal} style={styles.title}>
+            Lokasi setor
+          </AppText>
+          <View style={styles.map}>
+            <NearbyTpsMap
+              ref={mapRef}
+              points={points}
+              userCoordinate={coordinate}
+              nearestId={coordinate ? (points[0]?.id ?? null) : null}
+              onSelect={selectPoint}
+            />
+          </View>
+        </View>
       }
     >
-      <View>
-        <NearbyTpsMap
-          ref={mapRef}
-          points={allPoints}
-          userCoordinate={coordinate}
-          nearestId={nearestId}
-          onSelect={selectPoint}
+      <Card style={styles.mainCard}>
+        {homeData.loading ? (
+          <Loading message="Memuat tempat setor..." />
+        ) : homeData.error ? (
+          <ErrorMessage message={homeData.error} onRetry={() => void homeData.retry()} />
+        ) : !current ? (
+          <EmptyState
+            icon="map-pin"
+            title="Belum ada tempat setor"
+            message={
+              isAdmin
+                ? "Tambahkan tempat pertama supaya pengguna bisa memilihnya."
+                : "Tempat setor akan muncul di sini setelah ditambahkan admin."
+            }
+            actionLabel={isAdmin ? "Tambah tempat" : undefined}
+            onAction={() => router.push("/admin")}
+          />
+        ) : (
+          <>
+            <View style={commonStyles.spread}>
+              <AppText variant="h2" style={commonStyles.flex}>
+                {current.name}
+              </AppText>
+              {current.distanceKm !== null ? (
+                <AppText variant="label" color={colors.green}>
+                  {formatDistance(current.distanceKm)}
+                </AppText>
+              ) : null}
+            </View>
+            <AppText color={colors.muted}>{current.address}</AppText>
+            {current.phone ? <AppText color={colors.muted}>{current.phone}</AppText> : null}
+            <View style={styles.actions}>
+              <Button
+                label="Setor di sini"
+                style={styles.action}
+                onPress={() =>
+                  router.push({ pathname: "/deposit-form", params: { place: current.name } })
+                }
+              />
+              <Button
+                kind="outline"
+                label="Buka di Maps"
+                style={styles.action}
+                onPress={() => void openMaps(current)}
+              />
+            </View>
+          </>
+        )}
+      </Card>
+
+      <View style={commonStyles.column}>
+        <Button
+          kind="accent"
+          icon="map-pin"
+          label="Gunakan lokasi saya"
+          loading={status === "loading"}
+          onPress={goToMyLocation}
         />
-        {Platform.OS !== "web" ? (
-          <Pressable accessibilityRole="button" style={styles.myLocation} onPress={focusMyLocation}>
-            <Ionicons name="locate" size={16} color={colors.green} />
-            <Text style={styles.myLocationText}>Lokasi Saya</Text>
-          </Pressable>
-        ) : null}
+        <LocationStatusView
+          status={status}
+          error={error}
+          canAskAgain={canAskAgain}
+          onRetry={() => void refresh()}
+        />
+        {coordinate ? (
+          <AppText color={colors.muted}>
+            Posisimu: {placeName ?? "nama tempat tidak tersedia"} ({coordinate.latitude.toFixed(4)},{" "}
+            {coordinate.longitude.toFixed(4)}). Jarak dihitung garis lurus, bukan jarak jalan.
+          </AppText>
+        ) : (
+          <AppText color={colors.muted}>
+            Lokasimu dipakai untuk mengurutkan tempat dari yang terdekat.
+          </AppText>
+        )}
       </View>
 
-      <LocationStatusView
-        status={status}
-        error={error}
-        canAskAgain={canAskAgain}
-        onRetry={() => void refresh()}
-      />
-
-      {selected ? (
-        <TpsDetailCard
-          point={selected}
-          onRoute={() => void openRoute(selected)}
-          onClose={() => setSelectedId(null)}
-        />
+      {others.length > 0 ? (
+        <View style={commonStyles.column}>
+          <AppText variant="h3">Tempat lain</AppText>
+          {others.map((point) => (
+            <Pressable
+              key={point.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Pilih ${point.name}`}
+              onPress={() => selectPoint(point.id)}
+            >
+              <Card style={commonStyles.row}>
+                <Feather name="map-pin" size={20} color={colors.teal} />
+                <View style={commonStyles.flex}>
+                  <AppText variant="strong">{point.name}</AppText>
+                  <AppText variant="small" color={colors.muted}>
+                    {point.address}
+                  </AppText>
+                </View>
+                {point.distanceKm !== null ? (
+                  <AppText variant="small" color={colors.green}>
+                    {formatDistance(point.distanceKm)}
+                  </AppText>
+                ) : null}
+              </Card>
+            </Pressable>
+          ))}
+        </View>
       ) : null}
-      {routeError ? <Text accessibilityRole="alert" style={styles.error}>{routeError}</Text> : null}
-
-      <Text style={styles.heading}>Bank sampah dan TPS ({rankedPoints.length})</Text>
-      {homeData.error ? (
-        <ErrorMessage message={homeData.error} onRetry={() => void homeData.retry()} />
-      ) : null}
-      {rankedPoints.map((point) => (
-        <TpsListItem
-          key={point.id}
-          point={point}
-          isNearest={point.id === nearestId}
-          isSelected={point.id === selectedId}
-          onPress={() => selectPoint(point.id)}
-        />
-      ))}
-      <Text style={styles.note}>TPS bawaan adalah contoh (dummy), sisanya ditambah admin. Jarak dihitung garis lurus, bukan jarak jalan.</Text>
-    </ScrollView>
+    </Screen>
   );
 }
 
 // 1.3 STYLESHEET SECTION
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paleMint },
-  content: { width: "100%", maxWidth: 760, alignSelf: "center", gap: 12, padding: 16 },
-  myLocation: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    elevation: 4,
-  },
-  myLocationText: { color: colors.green, fontSize: 12, fontWeight: "800" },
-  heading: { color: colors.ink, fontSize: 15, fontWeight: "800", marginTop: 4 },
-  error: { color: "#C0392B", fontSize: 12 },
-  note: { color: colors.muted, fontSize: 10, lineHeight: 15 },
+  hero: { backgroundColor: "#DFE8D5" },
+  title: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
+  map: { height: 310 },
+  content: { paddingTop: 0 },
+  mainCard: { marginTop: -40, gap: 4 }, // menimpa bagian bawah peta
+  actions: { flexDirection: "row", gap: 10, marginTop: 12 },
+  action: { flex: 1, paddingHorizontal: 8 },
 });
