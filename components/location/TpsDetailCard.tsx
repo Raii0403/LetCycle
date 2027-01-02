@@ -34,11 +34,13 @@ export function TpsDetailCard({
         </Pressable>
       </View>
       <Text style={styles.text}>{point.address}</Text>
-      <Text style={styles.text}>Menerima: {point.wasteTypes.join(", ")}</Text>
-      <Text style={styles.text}>
-        Jam buka {point.hours}
-        {point.distanceKm !== null ? ` · ${formatDistance(point.distanceKm)}` : ""}
-      </Text>
+      {point.wasteTypes.length > 0 ? (
+        <Text style={styles.text}>Menerima: {point.wasteTypes.join(", ")}</Text>
+      ) : null}
+      {point.hours ? <Text style={styles.text}>Jam buka {point.hours}</Text> : null}
+      {point.distanceKm !== null ? (
+        <Text style={styles.text}>Jarak {formatDistance(point.distanceKm)}</Text>
+      ) : null}
       <Pressable accessibilityRole="button" style={styles.button} onPress={onRoute}>
         <Ionicons name="navigate" size={16} color={colors.white} />
         <Text style={styles.buttonText}>Rute</Text>

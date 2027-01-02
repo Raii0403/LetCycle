@@ -7,9 +7,8 @@ export const ALLOWED_ROUTES = [
   "/push",
   "/location",
   "/marketplace",
+  "/deposits",
   "/account",
-  "/DataProduk",
-  "/nota",
 ] as const;
 
 export type NotificationRoute = (typeof ALLOWED_ROUTES)[number];

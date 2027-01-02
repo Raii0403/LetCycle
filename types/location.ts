@@ -13,8 +13,8 @@ export interface TpsLocation extends Coordinate {
   id: string;
   name: string;
   address: string;
-  wasteTypes: string[];
-  hours: string;
+  wasteTypes: string[]; // kosong untuk tempat yang ditambah admin
+  hours: string; // kosong bila jam buka belum diketahui
 }
 
 export interface RankedTps extends TpsLocation {

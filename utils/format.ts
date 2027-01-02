@@ -18,6 +18,14 @@ export function formatCompactRupiah(n: number): string {
   return `Rp ${formatNumber(n)}`;
 }
 
+// "2027-01-02T03:00:00Z" -> "02/01/2027"
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${day}/${month}/${date.getFullYear()}`;
+}
+
 // Mengubah teks angka ("1,5" atau "1.5") menjadi number.
 export function parseDecimal(text: string): number {
   return Number(text.trim().replace(",", "."));

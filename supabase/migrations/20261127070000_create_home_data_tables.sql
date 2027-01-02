@@ -1,4 +1,4 @@
--- Tabel data beranda LetsCycle. Dibuat KOSONG (tanpa seed); data hanya dari aksi user.
+-- Tabel data beranda LetCycle. Dibuat KOSONG (tanpa seed); data hanya dari aksi user.
 
 create table if not exists public.waste_categories (
   id uuid primary key default gen_random_uuid(),

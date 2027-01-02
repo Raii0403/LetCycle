@@ -5,7 +5,6 @@
  *     2.1 STATE
  *     2.2 FUNCTION
  *     2.3 CONDITIONAL RENDERING + 2.4 MAIN RENDER
- * 1.3 STYLESHEET SECTION
  */
 
 // 1.1 IMPORT SECTION
@@ -14,43 +13,47 @@ import { Loading } from "@/components/Loading";
 import { PhotoSourceModal } from "@/components/profile/PhotoSourceModal";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { colors } from "@/constants/colors";
+import { useAuth } from "@/context/AuthContext";
 import { useProfilePhoto } from "@/context/ProfilePhotoContext";
 import { useImagePicker } from "@/hooks/useImagePicker";
-import { fetchJson } from "@/services/api";
-import type { User } from "@/types/user";
+import { accountStyles as styles } from "@/styles/account";
+import { commonStyles } from "@/styles/common";
+import { confirmAction } from "@/utils/confirm";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
-// Memuat profil pengguna dari API dan memperbarui status layar.
-function loadUser(
-  setUser: Dispatch<SetStateAction<User | null>>,
-  setLoading: Dispatch<SetStateAction<boolean>>,
-  setError: Dispatch<SetStateAction<string | null>>,
-) {
-  setLoading(true);
-  setError(null);
-  fetchJson<User>("https://dummyjson.com/users/1")
-    .then((user) => setUser(user))
-    .catch((error: unknown) => {
-      if (typeof error === "string") {
-        setError(error);
-      } else if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("Gagal memuat profil.");
-      }
-    })
-    .finally(() => setLoading(false));
+// Satu baris menu di layar Akun.
+function MenuItem({
+  icon,
+  label,
+  onPress,
+  danger = false,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      style={[styles.menuItem, danger && styles.menuItemLast]}
+      onPress={onPress}
+    >
+      <Ionicons name={icon} size={20} color={danger ? colors.danger : colors.green} />
+      <Text style={[styles.menuText, danger && styles.menuTextDanger]}>{label}</Text>
+      {danger ? null : <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
+    </Pressable>
+  );
 }
 
 // 1.2 EXPORT DEFAULT FUNCTION
 export default function AccountScreen() {
   // 2.1 STATE
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { user, username, isAdmin, profileLoading, profileError, reloadProfile, signOut } = useAuth();
   const { photoUri, savePhoto } = useProfilePhoto();
   const { error: pickError, pickImage, clearError } = useImagePicker();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -78,77 +81,53 @@ export default function AccountScreen() {
     }
   }
 
-  useEffect(() => {
-    loadUser(setUser, setLoading, setError);
-  }, []);
+  function confirmSignOut() {
+    confirmAction("Keluar", "Yakin ingin keluar dari akun ini?", "Keluar", () => void signOut());
+  }
 
   // 2.3 CONDITIONAL RENDERING + 2.4 MAIN RENDER
   return (
-    <View style={styles.container}>
-      <ProfileAvatar uri={photoUri} disabled={isSaving} onPress={openPhotoModal} />
-      {isSaving ? <Text style={styles.photoNote}>Menyimpan foto profil...</Text> : null}
-      {photoError || pickError ? (
-        <Text accessibilityRole="alert" style={styles.photoError}>{photoError || pickError}</Text>
-      ) : null}
+    <ScrollView style={commonStyles.screen} contentContainerStyle={commonStyles.content}>
+      <View style={[commonStyles.card, styles.profileCard]}>
+        <ProfileAvatar uri={photoUri} disabled={isSaving} onPress={openPhotoModal} />
+        {isSaving ? <Text style={commonStyles.note}>Menyimpan foto profil...</Text> : null}
+        {photoError || pickError ? (
+          <Text accessibilityRole="alert" style={styles.photoError}>{photoError || pickError}</Text>
+        ) : null}
+
+        {profileLoading ? (
+          <Loading message="Memuat profil..." />
+        ) : (
+          <>
+            <Text style={styles.name}>{username}</Text>
+            <Text style={styles.email}>{user?.email}</Text>
+            {profileError ? (
+              <ErrorMessage message={profileError} onRetry={() => void reloadProfile()} />
+            ) : (
+              <Text style={[styles.roleBadge, isAdmin && styles.roleAdmin]}>
+                {isAdmin ? "Admin" : "User"}
+              </Text>
+            )}
+          </>
+        )}
+      </View>
+
+      <View style={commonStyles.card}>
+        {/* Modul 6: pintu masuk demo notifikasi */}
+        <MenuItem icon="notifications-outline" label="Notifikasi" onPress={() => router.push("/local")} />
+        <MenuItem icon="key-outline" label="Token Push" onPress={() => router.push("/push")} />
+        {isAdmin ? (
+          <MenuItem icon="settings-outline" label="Panel Admin" onPress={() => router.push("/admin")} />
+        ) : null}
+        <MenuItem danger icon="log-out-outline" label="Keluar" onPress={confirmSignOut} />
+      </View>
+
       <PhotoSourceModal
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onTakePhoto={() => router.push("/camera")}
         onPickFromGallery={() => void pickFromGallery()}
       />
-
-      {loading ? (
-        <Loading message="Memuat profil..." />
-      ) : error ? (
-        <ErrorMessage
-          message={error}
-          onRetry={() => loadUser(setUser, setLoading, setError)}
-        />
-      ) : user ? (
-        <>
-          <Text style={styles.name}>
-            {user.firstName} {user.lastName}
-          </Text>
-          <Text style={styles.subtitle}>Eco Warrior • Nasabah Aktif</Text>
-        </>
-      ) : null}
-
-      {/* Modul 6: pintu masuk demo notifikasi */}
-      <View style={styles.links}>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => router.push("/local")}>
-          <Text style={styles.linkText}>Notifikasi Lokal</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => router.push("/push")}>
-          <Text style={styles.linkText}>Push Notification</Text>
-        </Pressable>
-      </View>
-    </View>
+    </ScrollView>
   );
 }
-
-// 1.3 STYLESHEET SECTION
-const styles = StyleSheet.create({
-  photoNote: { color: colors.muted, fontSize: 12, marginBottom: 8 },
-  photoError: { color: "#C0392B", fontSize: 12, marginBottom: 8 },
-  container: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "center",
-    padding: 24,
-    justifyContent: "center",
-    backgroundColor: colors.paleMint,
-  },
-  name: { color: colors.ink, fontSize: 22, fontWeight: "800" },
-  subtitle: { color: colors.muted, marginTop: 4, marginBottom: 24 },
-  links: { flexDirection: "row", gap: 10 },
-  link: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.forest,
-  },
-  linkText: { color: colors.white, fontWeight: "700" },
-});

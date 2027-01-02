@@ -1,6 +1,7 @@
 import { colors } from "@/constants/colors";
 import type { Product } from "@/data/marketplace";
 import { addProduct, categoryLabels, CONDITIONS } from "@/services/productService";
+import { commonStyles } from "@/styles/common";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -66,11 +67,11 @@ export function AddProductModal({
           <Text style={styles.title}>Jual Barang</Text>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Text style={styles.label}>Nama barang</Text>
-            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Contoh: Kursi kayu bekas" />
+            <TextInput style={commonStyles.input} value={name} onChangeText={setName} placeholder="Contoh: Kursi kayu bekas" />
 
             <Text style={styles.label}>Harga (Rp)</Text>
             <TextInput
-              style={styles.input}
+              style={commonStyles.input}
               value={price}
               onChangeText={setPrice}
               keyboardType="numeric"
@@ -104,10 +105,10 @@ export function AddProductModal({
             </View>
 
             <Text style={styles.label}>Nama penjual</Text>
-            <TextInput style={styles.input} value={sellerName} onChangeText={setSellerName} placeholder="Nama kamu" />
+            <TextInput style={commonStyles.input} value={sellerName} onChangeText={setSellerName} placeholder="Nama kamu" />
 
             <Text style={styles.label}>Kota</Text>
-            <TextInput style={styles.input} value={city} onChangeText={setCity} placeholder="Purwokerto" />
+            <TextInput style={commonStyles.input} value={city} onChangeText={setCity} placeholder="Purwokerto" />
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
           </ScrollView>
@@ -140,15 +141,6 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.ink, fontSize: 18, fontWeight: "800", marginBottom: 8 },
   label: { color: colors.muted, fontSize: 12, fontWeight: "700", marginTop: 10, marginBottom: 4 },
-  input: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#DCE5D7",
-    backgroundColor: colors.paleMint,
-    color: colors.ink,
-  },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 36, paddingHorizontal: 12, justifyContent: "center", borderRadius: 18, backgroundColor: "#E9F0E7" },
   chipActive: { backgroundColor: colors.forest },

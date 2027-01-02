@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/home/bottom-nav";
 import { colors } from "@/constants/colors";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { HomeDataProvider } from "@/context/HomeDataContext";
 import { ProfilePhotoProvider } from "@/context/ProfilePhotoContext";
 import { useNotificationObserver } from "@/hooks/useNotificationObserver";
 import "@/lib/notificationService"; // pasang handler notifikasi sekali di awal
@@ -75,12 +76,13 @@ function RootNavigator() {
             name="(app)/marketplace"
             options={{ title: "Marketplace" }}
           />
-          <Stack.Screen name="(app)/account" options={{ title: "Akun Saya" }} />
           <Stack.Screen
-            name="(app)/DataProduk"
-            options={{ title: "Daftar Produk" }}
+            name="(app)/product/[id]"
+            options={{ title: "Detail Barang" }}
           />
-          <Stack.Screen name="(app)/nota" options={{ title: "Catatan" }} />
+          <Stack.Screen name="(app)/deposits" options={{ title: "Setoran" }} />
+          <Stack.Screen name="(app)/account" options={{ title: "Akun Saya" }} />
+          <Stack.Screen name="(app)/admin" options={{ title: "Panel Admin" }} />
           <Stack.Screen
             name="(app)/local"
             options={{ title: "Notifikasi Lokal" }}
@@ -88,11 +90,6 @@ function RootNavigator() {
           <Stack.Screen
             name="(app)/push"
             options={{ title: "Push Notification" }}
-          />
-          <Stack.Screen name="(app)/Demo" options={{ title: "ProfileDemo" }} />
-          <Stack.Screen
-            name="(app)/demomd6"
-            options={{ title: "Halamannya" }}
           />
         </Stack>
       </View>
@@ -105,10 +102,13 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <ProfilePhotoProvider>
-        <View style={{ flex: 1, backgroundColor: colors.forest }}>
-          <StatusBar style="light" />
-          <RootNavigator />
-        </View>
+        {/* Satu sumber data untuk Beranda, Setoran, Lokasi, dan Admin. */}
+        <HomeDataProvider>
+          <View style={{ flex: 1, backgroundColor: colors.forest }}>
+            <StatusBar style="light" />
+            <RootNavigator />
+          </View>
+        </HomeDataProvider>
       </ProfilePhotoProvider>
     </AuthProvider>
   );

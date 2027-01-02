@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { ArticleModal } from '@/components/home/ArticleModal';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Loading } from '@/components/Loading';
 import { colors } from '@/constants/colors';
@@ -37,20 +37,14 @@ export function FilterChip({
   );
 }
 
-export function ArticleCard({
-  category,
-  publishedAt,
-  readTime,
-  title,
-  icon,
-  color,
-}: Article) {
+export function ArticleCard({ article, onPress }: { article: Article; onPress: () => void }) {
+  const { category, publishedAt, readTime, title, body, icon, color } = article;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${category}. ${title}. Waktu baca ${readTime}.`}
       style={styles.articleCard}
-      onPress={() => Alert.alert(title, `${category} · ${readTime} waktu baca`)}
+      onPress={onPress}
     >
       <LinearGradient
         colors={color}
@@ -69,7 +63,7 @@ export function ArticleCard({
           <Text style={styles.articleTime}>{publishedAt}  ·  {readTime}</Text>
         </View>
         <Text style={styles.articleTitle} numberOfLines={2}>{title}</Text>
-        <Text style={styles.articleSummary}>Yuk, mulai kebiasaan kecil yang berdampak besar bagi bumi.</Text>
+        <Text style={styles.articleSummary} numberOfLines={2}>{body}</Text>
       </View>
     </Pressable>
   );
@@ -107,6 +101,7 @@ export function NewsSection({
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [opened, setOpened] = useState<Article | null>(null); // artikel yang sedang dibaca
 
   useEffect(() => {
     loadArticles(setArticles, setLoading, setError);
@@ -121,23 +116,15 @@ export function NewsSection({
     <View style={styles.newsSection}>
       <View style={styles.newsHeading}>
         <View>
-          <Text style={styles.sectionTitle}>Berita & Tips Daur Ulang</Text>
-          <Text style={styles.newsSubtitle}>Inspirasi kecil untuk bumi yang lebih baik</Text>
+          <Text style={styles.sectionTitle}>Artikel Pilihan</Text>
+          <Text style={styles.newsSubtitle}>Contoh data dari API dummyjson</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.seeAllButton}
-          onPress={() => Alert.alert('Berita & tips', 'Kamu sedang melihat artikel terbaru.')}
-        >
-          <Text style={styles.seeAllText}>Lihat Semua</Text>
-          <Ionicons name="chevron-forward" size={15} color={colors.green} />
-        </Pressable>
       </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filterList}
-        accessibilityLabel="Filter berita"
+        accessibilityLabel="Filter artikel"
       >
         {filters.map((filter) => (
           <FilterChip
@@ -150,18 +137,21 @@ export function NewsSection({
       </ScrollView>
       <View style={styles.articleList}>
         {loading ? (
-          <Loading message="Memuat berita..." />
+          <Loading message="Memuat artikel..." />
         ) : error ? (
           <ErrorMessage
             message={error}
             onRetry={() => loadArticles(setArticles, setLoading, setError)}
           />
+        ) : visibleArticles.length === 0 ? (
+          <Text style={styles.articleEmpty}>Belum ada artikel.</Text>
         ) : (
           visibleArticles.map((article) => (
-            <ArticleCard key={article.id} {...article} />
+            <ArticleCard key={article.id} article={article} onPress={() => setOpened(article)} />
           ))
         )}
       </View>
+      <ArticleModal article={opened} onClose={() => setOpened(null)} />
     </View>
   );
 }
@@ -202,16 +192,10 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 10,
   },
-  seeAllButton: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 1,
-  },
-  seeAllText: {
-    color: colors.green,
-    fontSize: 11,
-    fontWeight: '700',
+  articleEmpty: {
+    color: colors.muted,
+    textAlign: 'center',
+    paddingVertical: 16,
   },
   filterList: {
     gap: 7,

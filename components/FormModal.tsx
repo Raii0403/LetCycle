@@ -1,4 +1,5 @@
 import { colors } from "@/constants/colors";
+import { commonStyles } from "@/styles/common";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -118,7 +119,7 @@ export function FormModal({
                   </View>
                 ) : (
                   <TextInput
-                    style={styles.input}
+                    style={commonStyles.input}
                     value={values[f.key] ?? ""}
                     onChangeText={(t) => setValues((p) => ({ ...p, [f.key]: t }))}
                     placeholder={f.placeholder}
@@ -177,15 +178,6 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.ink, fontSize: 18, fontWeight: "800", marginBottom: 8 },
   label: { color: colors.muted, fontSize: 12, fontWeight: "700", marginTop: 10, marginBottom: 4 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#D4E0D3",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: colors.ink,
-    backgroundColor: colors.paleMint,
-  },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     paddingHorizontal: 12,

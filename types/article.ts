@@ -17,6 +17,7 @@ export interface Article {
   publishedAt: string;
   readTime: string;
   title: string;
+  body: string; // isi artikel lengkap
   icon: keyof typeof Ionicons.glyphMap;
   color: readonly [string, string];
 }

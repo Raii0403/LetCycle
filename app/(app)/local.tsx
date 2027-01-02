@@ -1,4 +1,6 @@
 // Demo notifikasi lokal: instan, 10 detik, harian 20.00, batal satu, batal semua.
+import { ErrorMessage } from "@/components/ErrorMessage";
+import { Loading } from "@/components/Loading";
 import { colors } from "@/constants/colors";
 import {
   cancelAll,
@@ -17,12 +19,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 export default function LocalNotificationScreen() {
   const [scheduled, setScheduled] = useState<NotificationRequest[]>([]);
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false); // contoh: tidak didukung di web
 
   const refresh = useCallback(async () => {
     try {
       setScheduled(await listScheduled());
+      setLoadError(false);
     } catch {
-      setScheduled([]); // contoh: tidak didukung di web
+      setLoadError(true);
     }
   }, []);
 
@@ -33,7 +38,12 @@ export default function LocalNotificationScreen() {
       .then((list) => {
         if (active) setScheduled(list);
       })
-      .catch(() => {}); // contoh: tidak didukung di web
+      .catch(() => {
+        if (active) setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -81,7 +91,11 @@ export default function LocalNotificationScreen() {
       {status ? <Text style={styles.status}>{status}</Text> : null}
 
       <Text style={styles.sectionTitle}>Terjadwal ({scheduled.length})</Text>
-      {scheduled.length === 0 ? (
+      {loading ? (
+        <Loading message="Memuat jadwal..." />
+      ) : loadError ? (
+        <ErrorMessage message="Jadwal notifikasi tidak dapat dimuat." onRetry={() => void refresh()} />
+      ) : scheduled.length === 0 ? (
         <Text style={styles.empty}>Belum ada notifikasi terjadwal.</Text>
       ) : (
         scheduled.map((n) => (

@@ -153,7 +153,7 @@ export async function notifyDepositSaved(
     await sendNow({
       title: "Setoran berhasil dicatat",
       body: `${weightText} sampah tercatat, kamu dapat ${points} poin.`,
-      screen: "/",
+      screen: "/deposits",
     });
   } catch (error) {
     console.warn("Notifikasi setoran gagal:", error);
